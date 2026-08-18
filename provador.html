@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GESTICULA! — provador 30fps vs 60fps</title>
+<style>
+body{background:#14101f;color:#eee;font:17px/1.5 -apple-system,sans-serif;margin:14px;text-align:center;max-width:640px;margin-inline:auto}
+h2{margin:8px 0}.sub{color:#bba;font-size:14px}
+button{font:700 18px -apple-system;padding:14px 24px;border-radius:12px;border:0;margin:8px 4px;cursor:pointer;background:#2a7f7f;color:#fff}
+button.sec{background:#555}
+#big{font:900 64px -apple-system;color:#ffce70;margin:10px 0;min-height:80px}
+video{width:38vw;max-width:220px;border-radius:10px;display:block;margin:8px auto}
+.par{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.lado{width:44vw;max-width:300px}.lado h3{margin:4px 0;color:#ffce70;font-size:15px}
+canvas.play{width:100%;border-radius:10px;display:block}
+#out{white-space:pre-wrap;word-break:break-all;font-family:monospace;font-size:12px;background:#0008;padding:10px;border-radius:8px;margin-top:10px;text-align:left;display:none}
+.destaque{background:#1e2b1e;border:1px solid #2a7f7f;border-radius:8px;padding:10px;margin:10px 0;font-size:15px}
+</style>
+</head>
+<body>
+<h2>🎬 Provador: 30fps vs 60fps</h2>
+<div class="sub" id="dica">Fica de FRENTE pra luz, a ~1,5m. Você vai gravar o MESMO gesto 2 vezes (2s cada):
+<b>acena a mão bem RÁPIDO na frente do peito</b>. Depois julga às cegas qual ficou melhor.</div>
+<div id="etapa">
+  <button id="go">▶️ Começar (liga a câmera)</button>
+</div>
+<div id="big"></div>
+<video id="v" playsinline muted style="display:none"></video>
+<div class="par" id="par" style="display:none">
+  <div class="lado"><h3>ESQUERDA</h3><canvas id="cvL" class="play"></canvas></div>
+  <div class="lado"><h3>DIREITA</h3><canvas id="cvR" class="play"></canvas></div>
+</div>
+<div id="botoes" style="display:none">
+  <button onclick="voto('E')">⬅️ Esquerda</button>
+  <button class="sec" onclick="voto('=')">Igual</button>
+  <button onclick="voto('D')">Direita ➡️</button>
+</div>
+<div id="veredito" class="destaque" style="display:none"></div>
+<button id="copiar" style="display:none">📋 Copiar resultado</button>
+<div id="out"></div>
+
+<script type="module">
+import { initPose, grabMask, RecorteGL } from "./recorte.js";
+import { cenaBg } from "./cenas.js";
+
+const $=id=>document.getElementById(id);
+const FAKE = new URL(location).searchParams.get("fake")==="1";
+const DUR_MS = 2000;            // 2s por take
+const SW = 216, SH = 384;       // frames guardados (retrato) — leve pra memória do celular
+let resultado = { takes:{}, rodadas:[], nitidez:{} };
+let texto="";
+
+function espera(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function bigMsg(t){ $("big").textContent=t; }
+
+// ---------- captura ----------
+async function gravaTake(track, video, fpsAlvo){
+  // pede o fps e LÊ o que realmente ficou (constraint não suportada falha em silêncio)
+  try{ await track.applyConstraints({ frameRate:{ ideal: fpsAlvo } }); }catch(_){}
+  await espera(700);
+  const fpsReal = Math.round(track.getSettings().frameRate||0);
+  for(const t of ["3","2","1"]){ bigMsg(t); await espera(700); }
+  bigMsg("FAZ O GESTO! 👋");
+  const frames=[]; let n=0;
+  const t0=performance.now();
+  await new Promise(res=>{
+    const passo = async (now, meta)=>{
+      // 60fps: guarda 1 a cada 2 (linha do tempo igual à do take de 30 -> comparação justa do OBTURADOR)
+      const guarda = fpsReal>=45 ? (n%2===0) : true; n++;
+      if(guarda && frames.length < 62){
+        try{ frames.push(await createImageBitmap(video, { resizeWidth:SW, resizeHeight:SH })); }catch(_){}
+      }
+      if(performance.now()-t0 < DUR_MS) video.requestVideoFrameCallback(passo); else res();
+    };
+    video.requestVideoFrameCallback(passo);
+  });
+  bigMsg("✅");
+  await espera(400);
+  return { frames, fpsReal, fpsAlvo };
+}
+
+function fakeTake(fpsAlvo){                        // ?fake=1 — só pra testar a mecânica sem câmera
+  const frames=[];
+  for(let i=0;i<60;i++){ const c=new OffscreenCanvas(SW,SH); const x=c.getContext("2d");
+    x.fillStyle="#3a6ea5"; x.fillRect(0,0,SW,SH);
+    x.fillStyle="#e0b48c"; x.fillRect((i*7)%(SW-40), SH*0.4, 40, 120);
+    frames.push(c.transferToImageBitmap()); }
+  return { frames, fpsReal:fpsAlvo, fpsAlvo };
+}
+
+// ---------- nitidez (variância do Laplaciano, no frame CRU) ----------
+const lapCv=document.createElement("canvas"); lapCv.width=120; lapCv.height=214;
+const lapCtx=lapCv.getContext("2d",{willReadFrequently:true});
+function nitidez(bmp){
+  lapCtx.drawImage(bmp,0,0,120,214);
+  const d=lapCtx.getImageData(0,0,120,214).data, W=120,H=214;
+  const g=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++) g[i]=d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114;
+  let sum=0,sum2=0,c=0;
+  for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){
+    const i=y*W+x, L=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W];
+    sum+=L; sum2+=L*L; c++; }
+  return sum2/c-(sum/c)*(sum/c);
+}
+function nitidezTake(take){
+  const vs=[]; for(let i=0;i<take.frames.length;i+=3) vs.push(nitidez(take.frames[i]));
+  vs.sort((a,b)=>a-b); return Math.round(vs[Math.floor(vs.length/2)]);
+}
+
+// ---------- pipeline real (o padrão, o mesmo do jogo) ----------
+async function processa(take, pose, gl, cena){
+  const outs=[]; let ts=performance.now();
+  for(const bmp of take.frames){
+    ts+=40;
+    let g=null; try{ g=grabMask(pose, bmp, ts); }catch(_){}
+    const c=document.createElement("canvas"); c.width=SW; c.height=SH;
+    const cx=c.getContext("2d");
+    if(g){ gl.render(bmp, g.mask, g.mw, g.mh, {mirror:false, scene:cena, outline:0.5, outlineCol:[0.18,0.23,0.31]});
+      cx.drawImage(gl.canvas,0,0,SW,SH); }
+    else cx.drawImage(bmp,0,0,SW,SH);
+    outs.push(c);
+  }
+  return outs;
+}
+
+// ---------- fluxo ----------
+$("go").onclick = async ()=>{
+  try{
+    $("go").style.display="none";
+    let takeA, takeB;                              // A = 30fps, B = 60fps (ordem de GRAVAÇÃO sorteada)
+    if(FAKE){ takeA=fakeTake(30); takeB=fakeTake(60); }
+    else{
+      const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:960,height:540},audio:false});
+      const v=$("v"); v.srcObject=s; v.style.display="block"; await v.play();
+      const track=s.getVideoTracks()[0];
+      const ordem = Math.random()<0.5 ? [30,60] : [60,30];
+      bigMsg("take 1 de 2"); await espera(900);
+      const t1=await gravaTake(track, v, ordem[0]);
+      bigMsg("take 2 de 2 — MESMO gesto!"); await espera(1200);
+      const t2=await gravaTake(track, v, ordem[1]);
+      takeA = ordem[0]===30 ? t1 : t2;
+      takeB = ordem[0]===60 ? t1 : t2;
+      s.getTracks().forEach(x=>x.stop()); v.style.display="none";
+    }
+    resultado.takes = { A:{alvo:30, real:takeA.fpsReal, frames:takeA.frames.length},
+                        B:{alvo:60, real:takeB.fpsReal, frames:takeB.frames.length} };
+    bigMsg("medindo…");
+    resultado.nitidez = { take30: nitidezTake(takeA), take60: nitidezTake(takeB) };
+    bigMsg("processando no pipeline do jogo…");
+    const pose = FAKE ? null : await initPose();
+    const gl=new RecorteGL(document.createElement("canvas"));
+    const cena=cenaBg("praia", SW, SH);
+    const procA = pose? await processa(takeA,pose,gl,cena) : takeA.frames.map(b=>{const c=document.createElement("canvas");c.width=SW;c.height=SH;c.getContext("2d").drawImage(b,0,0);return c;});
+    const procB = pose? await processa(takeB,pose,gl,cena) : takeB.frames.map(b=>{const c=document.createElement("canvas");c.width=SW;c.height=SH;c.getContext("2d").drawImage(b,0,0);return c;});
+    takeA.frames.forEach(b=>b.close&&b.close()); takeB.frames.forEach(b=>b.close&&b.close());
+    // rodadas cegas: R1 = 30 vs 60 (lados sorteados); R2 = CONTROLE (iguais)
+    const flip=Math.random()<0.5;
+    const rodadas=[
+      { nome:"30vs60", L:flip?procA:procB, R:flip?procB:procA, mapa: flip?"E=30fps,D=60fps":"E=60fps,D=30fps" },
+      { nome:"controle", L:procA, R:procA, mapa:"iguais" },
+    ];
+    bigMsg(""); $("dica").textContent="Qual está melhor? Não pense — julga no olho. (2 rodadas)";
+    $("par").style.display="flex"; $("botoes").style.display="block";
+    let ri=0, fi=0;
+    const cvL=$("cvL"), cvR=$("cvR"); cvL.width=SW; cvL.height=SH; cvR.width=SW; cvR.height=SH;
+    const cL=cvL.getContext("2d"), cR=cvR.getContext("2d");
+    const timer=setInterval(()=>{ const r=rodadas[ri]; if(!r) return;
+      cL.drawImage(r.L[fi%r.L.length],0,0); cR.drawImage(r.R[fi%r.R.length],0,0); fi++; }, 100);
+    window.voto=(v)=>{ const r=rodadas[ri]; resultado.rodadas.push({rodada:r.nome, voto:v, mapa:r.mapa}); ri++; fi=0;
+      if(ri>=rodadas.length){ clearInterval(timer); $("par").style.display="none"; $("botoes").style.display="none";
+        const n=resultado.nitidez, ganho=n.take30? Math.round((n.take60/n.take30-1)*100) : 0;
+        $("veredito").style.display="block";
+        $("veredito").textContent="Nitidez medida (maior=melhor): 30fps="+n.take30+" · 60fps="+n.take60+" ("+(ganho>=0?"+":"")+ganho+"%). Copia o resultado e manda pro Claude.";
+        texto=JSON.stringify(resultado,null,2);
+        $("out").style.display="block"; $("out").textContent=texto;
+        $("copiar").style.display="inline-block"; } };
+  }catch(e){ bigMsg(""); $("out").style.display="block"; $("out").textContent="ERRO: "+e.name+" — "+e.message; }
+};
+$("copiar").onclick=async()=>{ try{ await navigator.clipboard.writeText(texto); $("copiar").textContent="✅ copiado!"; }catch(_){} };
+</script>
+</body>
+</html>

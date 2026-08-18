@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GESTICULA! — o que a sua câmera deixa controlar?</title>
+<style>
+body{background:#14101f;color:#eee;font:16px/1.5 -apple-system,sans-serif;margin:16px;max-width:560px}
+h2{margin:8px 0}
+button{font:700 17px -apple-system;padding:12px 20px;border-radius:12px;border:0;margin:6px 4px;cursor:pointer;background:#2a7f7f;color:#fff}
+button.sec{background:#555}
+#out{white-space:pre-wrap;word-break:break-all;font-family:monospace;font-size:12px;background:#0008;padding:10px;border-radius:8px;margin-top:10px}
+.destaque{background:#1e2b1e;border:1px solid #2a7f7f;border-radius:8px;padding:10px;margin:10px 0;font-size:15px}
+video{width:120px;border-radius:8px;display:block;margin:8px 0}
+</style>
+</head>
+<body>
+<h2>🔬 O que a sua câmera deixa controlar?</h2>
+<p>Aperta o botão, deixa a câmera ligar, espera ~2s, e <b>copia o resultado</b> pro Claude.</p>
+<button id="go">📷 Testar minha câmera frontal</button>
+<button class="sec" id="copiar" style="display:none">📋 Copiar resultado</button>
+<div id="veredito" class="destaque" style="display:none"></div>
+<video id="v" playsinline muted style="display:none"></video>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+let texto="";
+$("go").onclick = async ()=>{
+  const out=$("out"); out.textContent="ligando a câmera…";
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:960, height:540}, audio:false});
+    const v=$("v"); v.srcObject=s; v.style.display="block"; await v.play();
+    await new Promise(r=>setTimeout(r, 1500));   // capabilities povoam com atraso no Android
+    const t = s.getVideoTracks()[0];
+    const sup = navigator.mediaDevices.getSupportedConstraints();
+    const caps = t.getCapabilities ? t.getCapabilities() : {"getCapabilities":"NÃO EXISTE neste navegador"};
+    const set = t.getSettings();
+    // teste rápido de 60fps: pede e lê o que REALMENTE ficou
+    let fps60="não testado";
+    try{ await t.applyConstraints({frameRate:{ideal:60}}); await new Promise(r=>setTimeout(r,600));
+      fps60 = "pedi 60 → ficou "+Math.round(t.getSettings().frameRate||0)+"fps";
+      await t.applyConstraints({frameRate:{ideal:30}});
+    }catch(e){ fps60="erro: "+e.message; }
+    const chaves = ["exposureTime","exposureMode","exposureCompensation","iso","frameRate","torch","focusMode","whiteBalanceMode","brightness"];
+    const resumo = {};
+    for(const k of chaves) resumo[k] = (k in caps) ? caps[k] : "NÃO TEM";
+    const r = {
+      navegador: navigator.userAgent,
+      resumo_do_que_importa: resumo,
+      teste_60fps: fps60,
+      settings_atuais: set,
+      capabilities_completo: caps,
+      supported_constraints: sup,
+    };
+    texto = JSON.stringify(r, null, 2);
+    out.textContent = texto;
+    // veredito legível
+    const temExp = ("exposureTime" in caps) || ("exposureCompensation" in caps);
+    const vd=$("veredito"); vd.style.display="block";
+    vd.textContent = temExp
+      ? "✅ A sua câmera EXPÕE controle de exposição pro navegador — a Aposta 1 (obturador curto) é possível! Copia o resultado e manda pro Claude."
+      : "❌ A sua câmera NÃO expõe controle de exposição pro navegador — a Aposta 1 morre aqui (plano B: rodada estátua + luz). Copia o resultado e manda mesmo assim.";
+    $("copiar").style.display="inline-block";
+    s.getTracks().forEach(x=>x.stop()); v.style.display="none";
+  }catch(e){ out.textContent="ERRO: "+e.name+" — "+e.message; }
+};
+$("copiar").onclick = async ()=>{ try{ await navigator.clipboard.writeText(texto); $("copiar").textContent="✅ copiado!"; }
+  catch(_){ /* clipboard falhou: o texto já está na tela pra print */ } };
+</script>
+</body>
+</html>

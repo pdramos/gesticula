@@ -1,0 +1,231 @@
+# GESTICULA! — EN words (word|category|synonyms|difficulty F/M/D)
+chicken|Animal|hen|F
+monkey|Animal|gorilla,ape,chimp|F
+snake|Animal|serpent|F
+elephant|Animal||F
+kangaroo|Animal||F
+penguin|Animal||F
+cat|Animal|kitten,kitty|F
+dog|Animal|puppy|F
+shark|Animal||M
+butterfly|Animal||F
+frog|Animal|toad|F
+sloth|Animal|lazy bear|M
+bull|Animal|ox,cow|M
+eagle|Animal|hawk,falcon|F
+worm|Animal||M
+crab|Animal|lobster|M
+turtle|Animal|tortoise|F
+bat|Animal||M
+octopus|Animal||M
+rooster|Animal|cock|F
+helicopter|Object||M
+blender|Object||M
+fan|Object||F
+umbrella|Object|parasol|F
+hammer|Object||F
+saw|Object|handsaw|M
+telephone|Object|phone,cellphone|F
+guitar|Object||F
+drums|Object|drum kit,drum|F
+piano|Object||F
+broom|Object||F
+clothes iron|Object|iron,ironing|M
+washing machine|Object|washer,laundry machine|M
+microwave|Object||D
+ladder|Object||M
+hammock|Object|hanging bed|M
+mirror|Object||M
+shower|Object|showering,taking a shower|F
+pressure cooker|Object|pot|D
+air conditioner|Object|ac,air conditioning|D
+chainsaw|Object||M
+treadmill|Object|running machine|M
+orange juicer|Object|juicer,squeezer|D
+swimming|Action|swim,to swim|F
+driving|Action|drive,to drive|F
+fishing|Action|fish,to fish|M
+cooking|Action|cook,to cook|M
+sleeping|Action|sleep,to sleep|F
+sneezing|Action|sneeze,to sneeze|F
+hiccuping|Action|hiccup,hiccups|D
+slipping|Action|slip,to slip|M
+tripping|Action|trip,to trip|M
+fainting|Action|faint,to faint,passing out|M
+clapping|Action|clap,applause,to clap|F
+dancing samba|Action|samba,dancing|M
+sweeping the floor|Action|sweeping,to sweep,broom|M
+changing a tire|Action|tire change,changing tire,flat tire|M
+brushing teeth|Action|toothbrush,brushing your teeth|F
+cutting hair|Action|haircut,hair cut|M
+having a barbecue|Action|barbecue,bbq,grilling|M
+flying a kite|Action|kite|M
+playing video games|Action|video games,gaming,videogame|F
+taking a selfie|Action|selfie|F
+applying sunscreen|Action|sunscreen,putting on sunscreen|D
+climbing a tree|Action|tree climbing,climbing tree|M
+skateboarding|Action|skating,skateboard|M
+jumping rope|Action|jump rope,skipping rope|F
+braiding hair|Action|braid,braiding|M
+swallowing a fly|Action|fly|D
+stepping on a lego|Action|lego|M
+chasing the bus|Action|catching the bus,running for the bus,bus|D
+carrying heavy groceries|Action|groceries,carrying groceries,heavy bags|M
+killing a mosquito|Action|mosquito,swatting a mosquito|M
+firefighter|Job|fireman|M
+dentist|Job||M
+teacher|Job|professor|M
+soccer referee|Job|referee,ref|M
+waiter|Job|waitress|M
+hairdresser|Job|barber,hair stylist|M
+doctor|Job|physician,medic|M
+construction worker|Job|builder,bricklayer|M
+orchestra conductor|Job|conductor,maestro|M
+photographer|Job||M
+baker|Job||M
+mail carrier|Job|mailman,postman|M
+lifeguard|Job||D
+astronaut|Job||M
+magician|Job|wizard|M
+clown|Job||M
+delivery rider|Job|delivery guy,courier|M
+manicurist|Job|nail artist|D
+soccer|Sport|football|F
+volleyball|Sport|volley|F
+boxing|Sport|box,boxer|F
+swimming race|Sport|swimming,swim race|F
+judo|Sport||M
+golf|Sport||M
+pool (billiards)|Sport|pool,billiards,snooker|M
+surfing|Sport|surf,surfer|M
+tennis|Sport||F
+bowling|Sport|bowl|M
+capoeira|Sport||M
+archery|Sport|bow and arrow,archer|M
+weightlifting|Sport|lifting weights,weights,gym|M
+rhythmic gymnastics|Sport|gymnastics|M
+rock climbing|Sport|climbing,climber|M
+pizza|Food||M
+spaghetti|Food|pasta,noodles|M
+coconut|Food||M
+popcorn|Food||M
+barbecue|Food||M
+ice cream|Food||F
+hot pepper|Food|pepper,chili|D
+corn on the cob|Food|corn,cob|M
+boiled crab|Food|crab|D
+smoothie|Food||D
+chewing gum|Food|gum,bubble gum|M
+hot soup|Food|soup|M
+zombie|Character|undead|F
+vampire|Character|dracula|F
+robot|Character||F
+ghost|Character||F
+mermaid|Character||M
+superhero|Character|hero|F
+baby|Character|infant|F
+grandma|Character|grandmother,granny|M
+bride|Character||M
+angry referee|Character|referee,angry ref|D
+lost tourist|Character|tourist|D
+opera singer|Character|opera,singer|M
+living statue|Character|statue|M
+DJ|Character||M
+
+# --- added 15/07 ---
+spider|Animal||F
+rabbit|Animal||F
+bee|Animal||M
+giraffe|Animal||M
+seal|Animal||M
+camel|Animal|dromedary|M
+to yawn|Action|yawn,yawning|F
+to dig|Action|dig,digging|M
+to row|Action|row,rowing,paddling|M
+to climb|Action|climb,climbing|M
+to whistle|Action|whistle,whistling|D
+to dive|Action|dive,diving|M
+to cry|Action|cry,crying|F
+scissors|Object||F
+toothbrush|Object|brush|F
+camera|Object|photo camera,taking pictures|F
+glasses|Object|eyeglasses,spectacles|F
+pillow|Object|cushion|M
+police officer|Job|police,policeman,cop|M
+painter|Job||M
+cook|Job|chef|M
+driver|Job|driving|M
+skateboarding|Sport||M
+skating|Sport|ice skating,roller skating,skates|M
+pirate|Character||F
+witch|Character|sorceress|F
+cowboy|Character||F
+hamburger|Food|burger|M
+banana|Food||F
+hot dog|Food|hotdog|M
+corn|Food||M
+lion|Animal|mane|F
+bear|Animal|polar bear|M
+horse|Animal|pony,mare|F
+crowing rooster|Animal|rooster|M
+walking crab|Animal|crab|M
+remote control|Object|remote|M
+electric guitar|Object|guitar|F
+typewriter|Object|typing|M
+binoculars|Object|spyglass|M
+watering can|Object|watering plants|M
+rocking chair|Object|rocker|M
+vacuum cleaner|Object|vacuum|M
+power drill|Object|drilling|M
+yawning sleepy|Action|yawn,sleepy|F
+whistling a tune|Action|whistle|D
+doing a cartwheel|Action|cartwheel|M
+balancing a plate|Action|balancing|D
+sewing|Action|needle,stitch|M
+painting a picture|Action|paint,brush|M
+climbing a mountain|Action|mountain climbing|M
+rowing a boat|Action|row,paddle|M
+blowing out candles|Action|birthday,candles|M
+typing on a computer|Action|keyboard,typing|M
+sushi|Food|japanese food|M
+watermelon|Food|fruit|F
+hot coffee|Food|coffee,mug|M
+barbecue skewer|Food|kebab|D
+fried egg|Food|egg|M
+ninja|Character|martial arts|F
+dancing robot|Character|robot,robot dance|M
+crawling baby|Character|baby|M
+mime|Character|silent clown|M
+old man with cane|Character|elderly,cane|M
+basketball|Sport|hoop|F
+skateboard|Sport|skateboarding|M
+fencing|Sport|sword|M
+race car driver|Job|driver,formula 1|M
+gardener|Job|gardening|M
+party dj|Job|dj|M
+hunter|Job|hunting|M
+# --- added for the cutout mode (28/07) — good full-body/face MIME words ---
+laughing|Action|to laugh,cracking up|F
+shivering|Action|freezing,cold|F
+stretching|Action|to stretch|F
+blowing a kiss|Action|air kiss|F
+playing violin|Action|violin|M
+tug of war|Action|pulling rope|M
+flashlight|Object|torch|F
+trumpet|Object|cornet|M
+accordion|Object||M
+yo-yo|Object||F
+duck|Animal||F
+ant|Animal||F
+dinosaur|Animal|t-rex,dino|M
+crocodile|Animal|alligator|M
+ballerina|Job|ballet dancer|F
+airplane pilot|Job|pilot,aviator|M
+detective|Job|investigator|M
+scientist|Job|researcher|D
+apple|Food||F
+lollipop|Food||F
+cycling|Sport|biking,riding a bike|F
+table tennis|Sport|ping-pong|M
+mummy|Character||M
+giant|Character||F

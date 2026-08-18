@@ -1,0 +1,232 @@
+# GESTICULA! — palavras PT (palavra|categoria|sinônimos|dificuldade F/M/D)
+galinha|Animal|frango|F
+macaco|Animal|gorila,chimpanzé|F
+cobra|Animal|serpente|F
+elefante|Animal||F
+canguru|Animal||F
+pinguim|Animal||F
+gato|Animal|gatinho|F
+cachorro|Animal|cão|F
+tubarão|Animal||M
+borboleta|Animal||F
+sapo|Animal|rã,perereca|F
+preguiça|Animal|bicho-preguiça|M
+touro|Animal|boi|M
+águia|Animal|gavião,falcão|F
+minhoca|Animal|verme|M
+caranguejo|Animal|siri|M
+tartaruga|Animal|jabuti|F
+morcego|Animal||M
+polvo|Animal||M
+galo|Animal||F
+helicóptero|Objeto||M
+liquidificador|Objeto||M
+ventilador|Objeto||F
+guarda-chuva|Objeto|sombrinha|F
+martelo|Objeto||F
+serrote|Objeto|serra|M
+telefone|Objeto|celular|F
+violão|Objeto|guitarra|F
+bateria|Objeto||F
+piano|Objeto|teclado|F
+vassoura|Objeto||F
+ferro de passar|Objeto|ferro,passar roupa|M
+máquina de lavar|Objeto|lavadora|M
+micro-ondas|Objeto||D
+escada|Objeto||M
+rede de dormir|Objeto|rede|M
+espelho|Objeto||M
+chuveiro|Objeto|ducha,tomar banho|F
+panela de pressão|Objeto|panela|D
+ar-condicionado|Objeto||D
+motosserra|Objeto|serra elétrica|M
+esteira de academia|Objeto|esteira|M
+espremedor de laranja|Objeto|espremedor|D
+nadar|Ação|nadando,natação|F
+dirigir|Ação|dirigindo|F
+pescar|Ação|pescando,pescaria|M
+cozinhar|Ação|cozinhando|M
+dormir|Ação|dormindo,sono|F
+espirrar|Ação|espirro,espirrando|F
+soluçar|Ação|soluço,soluçando|D
+escorregar|Ação|escorregando|M
+tropeçar|Ação|tropeçando,tropeço|M
+desmaiar|Ação|desmaio,desmaiando|M
+aplaudir|Ação|palmas,bater palmas,aplauso|F
+rebolar|Ação|rebolando|M
+varrer a casa|Ação|varrer,varrendo|M
+trocar pneu|Ação|trocando pneu,pneu|M
+escovar os dentes|Ação||F
+cortar cabelo|Ação|cortando cabelo|M
+fazer churrasco|Ação|churrasqueira|M
+empinar pipa|Ação|soltar pipa,pipa|M
+jogar videogame|Ação|videogame,video game|F
+tirar selfie|Ação|selfie|F
+passar protetor solar|Ação|protetor solar,passar protetor|D
+subir em árvore|Ação|subir na árvore,escalar árvore|M
+andar de skate|Ação|skate,andando de skate|M
+pular corda|Ação|pulando corda,corda|F
+fazer trança|Ação|trança,trançar|M
+engolir mosca|Ação|mosca|D
+pisar em lego|Ação|lego|M
+segurar o ônibus|Ação|correr atrás do ônibus,pegar ônibus|D
+carregar compras pesadas|Ação|carregar compras,sacolas pesadas|M
+matar mosquito|Ação|mosquito|M
+bombeiro|Profissão||M
+dentista|Profissão||M
+professor|Profissão|professora|M
+juiz de futebol|Profissão|juiz,árbitro|M
+garçom|Profissão|garçonete|M
+cabeleireiro|Profissão|cabeleireira|M
+médico|Profissão|médica,doutor|M
+pedreiro|Profissão||M
+maestro|Profissão|regente|M
+fotógrafo|Profissão|fotógrafa|M
+padeiro|Profissão||M
+carteiro|Profissão||M
+salva-vidas|Profissão||D
+astronauta|Profissão||M
+mágico|Profissão|mago|M
+palhaço|Profissão||M
+motoboy|Profissão|entregador|M
+manicure|Profissão||D
+futebol|Esporte||F
+vôlei|Esporte|voleibol|F
+boxe|Esporte||F
+natação|Esporte|nadar,nadando|F
+judô|Esporte||M
+golfe|Esporte||M
+sinuca|Esporte|bilhar|M
+surfe|Esporte|surfar,surfista|M
+tênis|Esporte||F
+boliche|Esporte||M
+capoeira|Esporte||M
+arco e flecha|Esporte|arqueiro,flecha|M
+levantamento de peso|Esporte|musculação,halterofilismo,peso|M
+ginástica rítmica|Esporte|ginástica|M
+escalada|Esporte|escalar,escalando|M
+pizza|Comida||M
+espaguete|Comida|macarrão|M
+coco|Comida||M
+pipoca|Comida||M
+churrasco|Comida||M
+sorvete|Comida||F
+pimenta|Comida||D
+milho de espiga|Comida|milho,espiga|M
+caranguejo cozido|Comida|caranguejo|D
+açaí|Comida||D
+chiclete|Comida||M
+sopa quente|Comida|sopa|M
+zumbi|Personagem|zombie|F
+vampiro|Personagem|drácula|F
+robô|Personagem||F
+fantasma|Personagem||F
+sereia|Personagem||M
+super-herói|Personagem|herói|F
+bebê|Personagem|neném|F
+avó|Personagem|vovó|M
+noiva|Personagem||M
+árbitro bravo|Personagem|árbitro,juiz bravo|D
+turista perdido|Personagem|turista|D
+cantor de ópera|Personagem|ópera,cantor|M
+estátua viva|Personagem|estátua|M
+DJ|Personagem||M
+
+# --- adicionados 15/07 ---
+aranha|Animal||F
+coelho|Animal||F
+abelha|Animal||M
+girafa|Animal||M
+foca|Animal||M
+camelo|Animal|dromedário|M
+bocejar|Ação|bocejo,bocejando|F
+cavar|Ação|cavando|M
+remar|Ação|remando,remo|M
+escalar|Ação|escalando,escalada|M
+assobiar|Ação|assobio,assobiando|D
+mergulhar|Ação|mergulho,mergulhando|M
+chorar|Ação|chorando,choro|F
+tesoura|Objeto||F
+escova de dente|Objeto|escova|F
+câmera|Objeto|máquina fotográfica|F
+óculos|Objeto||F
+travesseiro|Objeto|almofada|M
+policial|Profissão|polícia|M
+pintor|Profissão||M
+cozinheiro|Profissão|chef,cozinheira|M
+motorista|Profissão||M
+skate|Esporte||M
+patinação|Esporte|patinar,patins|M
+pirata|Personagem||F
+bruxa|Personagem||F
+cowboy|Personagem|caubói|F
+hambúrguer|Comida|burger|M
+banana|Comida||F
+cachorro-quente|Comida|hot dog|M
+milho|Comida||F
+leão|Animal|juba|F
+urso|Animal|urso polar|M
+cavalo|Animal|égua,pônei|F
+galo cantando|Animal|galo,cocoricó|M
+caranguejo andando|Animal|siri|M
+controle remoto|Objeto|controle|M
+guitarra elétrica|Objeto|guitarra|F
+máquina de escrever|Objeto|datilografar|M
+binóculo|Objeto|luneta|M
+regador|Objeto|regar plantas|M
+cadeira de balanço|Objeto|balanço|M
+aspirador de pó|Objeto|aspirador|M
+furadeira|Objeto|furar parede|M
+bocejar de sono|Ação|bocejo,sono|F
+assobiar música|Ação|assobio|D
+dar cambalhota|Ação|cambalhota,rolar|M
+equilibrar prato|Ação|equilibrar|D
+costurar|Ação|costura,agulha|M
+pintar quadro|Ação|pintar,pincel|M
+escalar montanha|Ação|escalada|M
+remar barco|Ação|remar,remo|M
+apagar velas|Ação|soprar velas,aniversário|M
+digitar no computador|Ação|teclado,digitar|M
+sushi|Comida|comida japonesa|M
+melancia|Comida|fruta|F
+café quente|Comida|café,xícara|M
+espeto de churrasco|Comida|espetinho|D
+ovo frito|Comida|ovo|M
+ninja|Personagem|luta|F
+caubói|Personagem|cowboy,laço|F
+robô dançando|Personagem|robô,dança robótica|M
+bebê engatinhando|Personagem|bebê,neném|M
+mímico|Personagem|mímica,palhaço mudo|M
+velho de bengala|Personagem|idoso,bengala|M
+basquete|Esporte|basquetebol,cesta|F
+esgrima|Esporte|espada|M
+halterofilismo|Esporte|levantar peso,musculação|M
+piloto de corrida|Profissão|piloto,fórmula 1|M
+jardineiro|Profissão|jardinagem|M
+dj de festa|Profissão|dj,discotecagem|M
+caçador|Profissão|caça|M
+# --- adicionadas p/ o recorte (28/07) — boas de MÍMICA de corpo/rosto ---
+rir|Ação|gargalhar,dar risada|F
+tremer de frio|Ação|tiritar,sentir frio|F
+espreguiçar|Ação|se alongar|F
+mandar beijo|Ação|beijo no ar|F
+tocar violino|Ação|violino|M
+cabo de guerra|Ação|puxar corda|M
+lanterna|Objeto||F
+trompete|Objeto|corneta|M
+sanfona|Objeto|acordeão|M
+ioiô|Objeto||F
+pato|Animal|marreco|F
+formiga|Animal|formiguinha|F
+dinossauro|Animal|t-rex,dino|M
+crocodilo|Animal|jacaré|M
+bailarina|Profissão|bailarino,dançarina|F
+piloto de avião|Profissão|aviador|M
+detetive|Profissão|investigador|M
+cientista|Profissão|pesquisador|D
+maçã|Comida||F
+pirulito|Comida|chupa-chupa|F
+ciclismo|Esporte|pedalar,andar de bicicleta|F
+tênis de mesa|Esporte|ping-pong|M
+múmia|Personagem||M
+gigante|Personagem||F

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe7da">
+<title>GESTICULA! — recorte no navegador</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="brand">
+    <div class="brand-mark">✂️</div>
+    <div>
+      <h1>Recorte no navegador <span class="pill">demo</span></h1>
+      <div class="brand-sub">tirar o fundo da pessoa ao vivo, dentro do navegador (MediaPipe) — o 1º tijolo</div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="scene praia" id="scene"><div class="props" id="props"></div></div>
+    <canvas id="out"></canvas>
+    <video id="vid" playsinline muted></video>
+    <div class="vazio" id="vazio">
+      <span class="em">✂️</span>
+      <span class="vt">recorte ao vivo</span>
+      <span class="vs">ligue a câmera e apareça sem o fundo, sobre o cenário</span>
+    </div>
+  </div>
+
+  <div class="bar" id="mimicoCtl">
+    <button id="btnCam" class="btn primary">📷 Ligar minha câmera</button>
+    <button id="btnTest" class="btn">🧪 Modo teste</button>
+    <button id="btnStop" class="btn ghost">⏹ Parar</button>
+  </div>
+
+  <div class="bar">
+    <span class="seg-label">Filtro</span>
+    <div class="seg" id="segFiltro"><button data-f="0" class="on"><span class="ce">📷</span><span class="ct">Cru</span></button><button data-f="1"><span class="ce">💥</span><span class="ct">Quadrinho</span></button></div>
+    <span class="seg-label" style="margin-left:6px">Cenário</span>
+    <div class="seg" id="segCena"><button data-c="praia" class="on"><span class="ce">🏖️</span><span class="ct">Praia</span></button><button data-c="studio"><span class="ce">🎬</span><span class="ct">Estúdio</span></button><button data-c="espaco"><span class="ce">🚀</span><span class="ct">Espaço</span></button><button data-c="neon"><span class="ce">🌆</span><span class="ct">Neon</span></button><button data-c="floresta"><span class="ce">🌲</span><span class="ct">Floresta</span></button><button data-c="cidade"><span class="ce">🌃</span><span class="ct">Cidade</span></button><button data-c="deserto"><span class="ce">🏜️</span><span class="ct">Deserto</span></button><button data-c="mar"><span class="ce">🌊</span><span class="ct">Mar</span></button><button data-c="festa"><span class="ce">🎉</span><span class="ct">Festa</span></button></div>
+  </div>
+
+  <div class="status" id="status">iniciando…</div>
+  <div class="note"><span class="perf" id="perf" style="font-variant-numeric:tabular-nums"></span></div>
+  <div class="note">A câmera só liga em <code>https</code> ou em <code>localhost</code>. O "modo teste" usa uma figura sintética (ninguém real) só pra provar o recorte sem câmera. Quer jogar? <a href="index.html" style="color:var(--teal-deep);font-weight:800">volte ao início</a>.</div>
+</div>
+
+<button id="devBtn" title="painel dev (tecla d)">⚙</button>
+<div class="dev hidden" id="dev">
+  <div class="dev-head"><span>painel dev · diagnóstico</span><button id="devClose" title="fechar">✕</button></div>
+  <pre class="log" id="log">—</pre>
+</div>
+
+<script src="chrome.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

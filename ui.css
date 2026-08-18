@@ -1,0 +1,728 @@
+/* ============================================================================
+   GESTICULA! — design system "clay" (web). Uma alma só com o jogo Godot:
+   "tudo é massinha, nada é modal". Superfícies = placas de argila CLARA (bege),
+   tinta navy no texto, TERRACOTA só no CTA, TEAL em foco/seleção, AMARELO na
+   celebração. Cantos levemente assimétricos + base escurecida = modelado a dedo.
+   Fontes: Baloo 2 (display) + Nunito (corpo), auto-hospedadas em fontes/.
+   ========================================================================== */
+
+/* E3: woff (subset Latin+pontuação, ~84% menor) primeiro; ttf como último fallback (nunca baixado se o woff pega). */
+@font-face{ font-family:"Baloo 2"; src:url("fontes/Baloo2.woff") format("woff"), url("fontes/Baloo2.ttf") format("truetype");
+  font-weight:400 800; font-display:swap; }
+@font-face{ font-family:"Nunito"; src:url("fontes/Nunito.woff") format("woff"), url("fontes/Nunito.ttf") format("truetype");
+  font-weight:400 900; font-display:swap; }
+
+:root{
+  /* superfícies (argila) */
+  --ground-1:#f2e9d8; --ground-2:#e3d6bf; --ground-3:#d6c6a9;
+  --plate:#fdf6ea;     --plate-2:#f3e9d9;   --inset:#efe4d1;
+  --edge:#d8c8ab;      --edge-soft:#e3d6bd; --line:#e6dcc8;
+  /* tinta */
+  /* tinta — alphas subidos p/ passar AA no texto secundário (auditoria B4: .66->.76, .40->.50) */
+  --ink:#2e3a4e; --ink-soft:rgba(46,58,78,.76); --ink-faint:rgba(46,58,78,.50); --creme:#fff8ee;
+  /* funções de cor (1 cor = 1 função) */
+  --terra:#e2725b; --terra-deep:#bf5540; --terra-tint:#f6d9d0;
+  --teal:#2a7f7f;  --teal-deep:#1f6161;  --teal-tint:#cfe3e0;
+  --amarelo:#f2c230; --amarelo-deep:#cf9c14; --amarelo-tint:#fbe9b6;
+  --ok:#2f9e6b; --no:#e2795f;   /* B4: erro clareado (era #c85a41; passa AA no palpite sobre o palco escuro) */
+  /* ── TOKENS POR FUNÇÃO (semânticos) — o CSS pode falar por INTENÇÃO. Aliases dos de cor acima. ── */
+  --fn-tinta:var(--ink);          /* texto principal            */
+  --fn-tinta-suave:var(--ink-soft);/* texto secundário          */
+  --fn-tinta-fraca:var(--ink-faint);/* dica/placeholder         */
+  --fn-acerto:var(--ok);          /* sucesso / vitória (verde)  */
+  --fn-erro:var(--no);            /* erro (vermelho)            */
+  --fn-destaque:var(--amarelo);   /* placar / celebração (ouro) */
+  --fn-atencao:var(--amarelo-deep);/* aviso                     */
+  --fn-acao:var(--terra);         /* CTA principal (terracota)  */
+  --fn-acao-2:var(--teal);        /* ação secundária / foco     */
+  --fn-palco:#251b3e;             /* fundo do palco (referência)*/
+  /* sombra quente (argila sob luz) */
+  --sh-1:0 2px 4px rgba(96,64,28,.10);
+  --sh-2:0 10px 22px -8px rgba(96,64,28,.28), 0 2px 6px rgba(96,64,28,.12);
+  --sh-3:0 20px 46px -14px rgba(70,45,20,.40);
+  --r:18px;
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+::selection{ background:var(--teal-tint); color:var(--ink); }
+html,body{ height:100%; }
+body{
+  margin:0; color:var(--ink);
+  font-family:"Nunito",-apple-system,system-ui,sans-serif; font-weight:600;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  background:
+    radial-gradient(130% 90% at 50% -12%, #fbf4e6 0%, var(--ground-1) 46%, var(--ground-2) 78%, var(--ground-3) 100%) fixed;
+  min-height:100dvh;
+}
+/* respinguinhos de argila no fundo — textura sutil, sem imagem */
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(226,114,91,.05) 0 12px, transparent 13px),
+    radial-gradient(circle at 84% 16%, rgba(42,127,127,.05) 0 14px, transparent 15px),
+    radial-gradient(circle at 74% 84%, rgba(242,194,48,.06) 0 16px, transparent 17px),
+    radial-gradient(circle at 26% 78%, rgba(42,127,127,.04) 0 10px, transparent 11px);
+}
+h1,h2,h3,.display{ font-family:"Baloo 2",sans-serif; font-weight:700; line-height:1.05; margin:0; }
+
+/* coluna central */
+.app{ position:relative; z-index:1; width:min(940px,100%); margin:0 auto;
+  display:flex; flex-direction:column; align-items:stretch; gap:16px;
+  /* K3: safe-area do iPhone (viewport-fit=cover) — soma os insets; sem notch, env()=0px */
+  padding:calc(clamp(14px,3vw,30px) + env(safe-area-inset-top,0px)) calc(clamp(12px,3vw,22px) + env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) calc(clamp(12px,3vw,22px) + env(safe-area-inset-left,0px)); }
+
+/* -------- cabeçalho / marca -------- */
+.brand{ display:flex; align-items:center; gap:14px; padding:2px 4px; }
+.brand-mark{ flex:none; width:52px; height:52px; border-radius:16px 13px 18px 12px;
+  display:grid; place-items:center; font-size:27px; color:#fff;
+  background:linear-gradient(160deg,var(--terra),#d3624c); border-bottom:4px solid var(--terra-deep);
+  box-shadow:var(--sh-2); transform:rotate(-4deg); }
+.brand h1{ font-size:clamp(24px,5.2vw,38px); letter-spacing:.3px; color:var(--ink); }
+.brand h1 .bang{ color:var(--terra); }
+.brand-sub{ margin-top:2px; font-size:14px; color:var(--ink-soft); font-weight:700; }
+.pill{ display:inline-block; vertical-align:middle; margin-left:6px; font-family:"Baloo 2";
+  font-size:11px; font-weight:700; letter-spacing:.4px; color:#fff; background:var(--teal);
+  padding:2px 9px; border-radius:999px; box-shadow:var(--sh-1); }
+
+/* -------- placa de argila -------- */
+.plate{ background:var(--plate); border-radius:24px 20px 26px 18px;
+  border-bottom:5px solid var(--edge); box-shadow:var(--sh-2);
+  padding:clamp(14px,2.4vw,20px) clamp(16px,3vw,24px); animation:rise .5s both; }
+.plate.tint-teal{ background:linear-gradient(180deg,#f6efe1,#eef7f3); border-bottom-color:var(--teal-tint); }
+.plate.tint-warn{ background:linear-gradient(180deg,#fdf6e6,#fbf0d6); border-bottom-color:var(--amarelo-tint); }
+.inset{ background:var(--inset); border-radius:16px; box-shadow:inset 0 2px 5px rgba(96,64,28,.14); }
+
+/* -------- botões (massinha) -------- */
+.btn{ font-family:"Baloo 2",sans-serif; font-weight:600; font-size:16px; color:var(--ink);
+  border:0; cursor:pointer; padding:12px 20px; border-radius:15px 12px 16px 11px;
+  background:var(--plate-2); border-bottom:4px solid var(--edge); box-shadow:var(--sh-1);
+  transition:transform .08s, background .15s, box-shadow .15s, border-color .15s; user-select:none;
+  display:inline-flex; align-items:center; gap:8px; min-height:46px; }
+.btn:hover{ background:#f8efdf; transform:translateY(-1px); box-shadow:var(--sh-2); }
+.btn:active{ transform:translateY(2px); border-bottom-width:2px; box-shadow:var(--sh-1); }
+/* B4: topo do gradiente do CTA levemente escurecido (#e77c66->#e06b52) p/ o branco passar AA (>=3:1);
+   + sombra no texto branco sobre terracota/teal vibrante = legibilidade sem mudar a cor aprovada. */
+.btn.primary{ background:linear-gradient(180deg,#e06b52,var(--terra)); color:#fff; border-bottom-color:var(--terra-deep); text-shadow:0 1px 2px rgba(0,0,0,.3); }
+.btn.primary:hover{ background:linear-gradient(180deg,#e5795f,#e2725b); }
+.btn.action{ background:linear-gradient(180deg,#37908f,var(--teal)); color:#fff; border-bottom-color:var(--teal-deep); text-shadow:0 1px 2px rgba(0,0,0,.3); }
+.btn.action:hover{ background:linear-gradient(180deg,#3d9a99,#2a7f7f); }
+.btn.ghost{ background:transparent; box-shadow:none; border:2.5px solid rgba(46,58,78,.22);
+  border-bottom-width:2.5px; color:var(--ink); }
+.btn.ghost:hover{ background:rgba(46,58,78,.05); border-color:rgba(46,58,78,.34); }
+.btn.small{ font-size:14px; padding:9px 14px; min-height:40px; }
+.btn:focus-visible{ outline:3px solid var(--teal); outline-offset:3px; }
+
+/* segmento (filtro/cenário) */
+.seg{ display:inline-flex; gap:3px; background:var(--inset); padding:4px; border-radius:14px;
+  box-shadow:inset 0 2px 5px rgba(96,64,28,.14); }
+.seg button{ font-family:"Baloo 2"; font-weight:600; font-size:14px; color:var(--ink-soft);
+  background:transparent; border:0; border-radius:10px; padding:8px 14px; cursor:pointer;
+  transition:background .15s, color .15s, transform .08s; min-height:44px; }   /* C9: área de toque >=44 */
+.seg button:hover{ color:var(--ink); }
+.seg button.on{ background:var(--teal); color:#fff; box-shadow:var(--sh-1); }
+.seg button:active{ transform:translateY(1px); }
+.seg-label{ align-self:center; font-size:13px; font-weight:800; color:var(--ink-soft); }
+
+.bar{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; }
+
+/* -------- lobby: sala + convite -------- */
+.room{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:center; }
+.room .rlabel{ font-size:13px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:1px; }
+input#sala{ font-family:"Baloo 2"; font-weight:700; font-size:26px; letter-spacing:6px; text-transform:uppercase;
+  width:180px; text-align:center; color:var(--teal-deep); background:var(--inset); caret-color:var(--teal);
+  padding:8px 10px; border-radius:14px; border:2.5px solid transparent; border-bottom:4px solid var(--edge);
+  box-shadow:inset 0 2px 5px rgba(96,64,28,.14); transition:border-color .15s; }
+input#sala:focus{ outline:none; border-color:var(--teal); }
+input#sala:focus-visible{ border-color:var(--teal); box-shadow:inset 0 2px 5px rgba(96,64,28,.14), 0 0 0 3px rgba(42,127,127,.5); }   /* E2: anel de foco por teclado */
+input#sala:disabled{ opacity:1; color:var(--ink); }
+.room .hint{ font-size:13px; color:var(--ink-soft); max-width:230px; }
+.locked{ } /* estado travado tratado sem opacar tudo */
+
+/* escolha de papel — dois cards */
+.roles{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.role{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px;
+  padding:22px 18px 20px; border-radius:22px 18px 24px 16px; cursor:pointer; border:0;
+  transition:transform .1s, box-shadow .15s; font-family:"Nunito"; }
+.role .ico{ font-size:40px; line-height:1; filter:drop-shadow(0 3px 3px rgba(0,0,0,.15)); }
+.role .rt{ font-family:"Baloo 2"; font-weight:700; font-size:20px; }
+.role .rd{ font-size:13.5px; line-height:1.4; }
+.role.mimico{ background:linear-gradient(180deg,#e77c66,var(--terra)); color:#fff; border-bottom:5px solid var(--terra-deep); box-shadow:var(--sh-2); text-shadow:0 1px 2px rgba(0,0,0,.32); }
+.role.mimico .rd{ color:#fff2ec; }
+.role.adiv{ background:var(--plate-2); color:var(--ink); border-bottom:5px solid var(--edge); box-shadow:var(--sh-2); }
+.role.adiv .rd{ color:var(--ink-soft); }
+.role:hover{ transform:translateY(-3px); box-shadow:var(--sh-3); }
+.role:active{ transform:translateY(0); }
+.role:focus-visible{ outline:3px solid var(--teal); outline-offset:3px; }
+
+/* -------- gamebar (durante o jogo) -------- */
+.gamebar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center;
+  background:var(--plate); border-radius:20px 17px 22px 15px; border-bottom:5px solid var(--edge);
+  box-shadow:var(--sh-2); padding:12px 18px; min-height:60px; }
+.placar{ display:inline-flex; align-items:center; gap:8px; font-family:"Baloo 2"; font-weight:700; }
+.placar .tro{ font-size:20px; }
+.placar .num{ display:inline-grid; place-items:center; min-width:40px; height:40px; padding:0 8px;
+  background:linear-gradient(180deg,#f7cd4a,var(--amarelo)); color:#5a3d05; border-radius:12px;
+  border-bottom:3px solid var(--amarelo-deep); font-size:22px; font-variant-numeric:tabular-nums; box-shadow:var(--sh-1); }
+.placar .num.bump{ animation:bump .45s; }
+.peers{ display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:800; color:var(--ink-soft);
+  background:var(--teal-tint); padding:5px 11px; border-radius:999px; }
+.peers .dot{ width:8px; height:8px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 0 rgba(42,127,127,.5); animation:live 2s infinite; }
+.peers b{ color:var(--teal-deep); font-family:"Baloo 2"; }
+.word{ display:inline-flex; align-items:baseline; gap:8px; }
+.word .lab{ font-size:12px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.6px; }
+.word .txt{ font-family:"Baloo 2"; font-weight:700; font-size:clamp(22px,4vw,30px); color:var(--ink); }
+.word .catm{ font-size:13px; color:var(--ink-soft); }
+.cathint{ display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:var(--ink-soft); }
+.cathint .c{ font-family:"Baloo 2"; font-size:19px; color:var(--teal-deep); background:var(--teal-tint);
+  padding:3px 12px; border-radius:999px; }
+
+/* -------- palco (a "TV" do recorte) -------- */
+.stage{ position:relative; width:100%; aspect-ratio:16/9; border-radius:22px;
+  overflow:hidden; background:#1b2536; box-shadow:var(--sh-3), 0 0 0 5px var(--plate), 0 0 0 8px var(--edge);
+  isolation:isolate; }
+/* No PC (tela larga), um vídeo RETRATO (câmera de celular) esticava a coluna inteira e ficava alto demais.
+   --stage-ratio (= largura/altura do vídeo, setada pelo pipe.js) limita a LARGURA pra a ALTURA nunca passar de ~70vh,
+   preservando o aspecto (sem cortar) e centralizando. 16:9 quase nunca é limitado; celular (<720px) não é afetado. */
+@media (min-width:720px){
+  .stage{ max-width:calc(70vh * var(--stage-ratio, 1.7778)); margin-inline:auto; } }
+.scene{ position:absolute; inset:0; background-size:cover; background-position:center; transition:opacity .4s, filter .4s; }
+.scene::before, .scene::after{ content:""; position:absolute; inset:0; pointer-events:none; }
+
+/* PRAIA — céu/mar/areia, sol e nuvens que passam */
+.scene.praia{ background:linear-gradient(#8fd3f4 0%,#bfe6f2 42%,#e9f4f7 45%,#f6e7b6 47%,#efd98d 100%); }
+.scene.praia::after{ inset:auto; left:15%; top:12%; width:62px; height:62px; border-radius:50%;
+  background:radial-gradient(circle,#fff6cf,#ffe58a 60%,#ffd45f 100%); box-shadow:0 0 44px #ffe08a99; }
+.scene.praia::before{ opacity:.85; animation:drift 46s ease-in-out infinite alternate;
+  background:radial-gradient(42px 18px at 30% 20%,#fff,transparent 70%),radial-gradient(58px 22px at 66% 28%,#fff,transparent 70%),radial-gradient(30px 14px at 84% 16%,#ffffffcc,transparent 70%); }
+
+/* ESTÚDIO — dois feixes de luz + piso de palco */
+.scene.studio{ background:radial-gradient(120% 90% at 50% 12%, #4a5a7e 0%, #2b3852 52%, #1b2740 100%); }
+.scene.studio::before{ opacity:.45; mix-blend-mode:screen;
+  background:linear-gradient(190deg,#ffe9b8,transparent 62%) 32% 0/34% 100% no-repeat, linear-gradient(170deg,#cfe6ff,transparent 62%) 68% 0/34% 100% no-repeat; }
+.scene.studio::after{ top:auto; height:24%; background:linear-gradient(#0000,#0007); border-top:2px solid #ffffff18; }
+
+/* ESPAÇO — nebulosa, estrelas piscando e um planeta */
+.scene.espaco{ background:radial-gradient(140% 120% at 28% 10%, #313d72 0%, #141a3a 58%, #0a0e24 100%); }
+.scene.espaco::after{ opacity:.85; animation:twinkle 5s ease-in-out infinite;
+  background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 40%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 45% 65%,#fff,transparent),radial-gradient(1px 1px at 85% 75%,#fff,transparent),
+    radial-gradient(1px 1px at 33% 82%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 20%,#fff,transparent),
+    radial-gradient(1px 1px at 12% 55%,#fff,transparent),radial-gradient(1px 1px at 90% 22%,#fff,transparent); }
+.scene.espaco::before{ inset:auto; right:-5%; top:8%; width:120px; height:120px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #d29a76, #8a4d3a 62%, #4d2a20 100%); box-shadow:inset -12px -8px 22px #0008, 0 0 30px #c98b6a44; }
+
+/* NEON — cidade retrô com grade em perspectiva */
+.scene.neon{ background:linear-gradient(180deg,#2a0f4a 0%,#5a1a6a 44%,#12203f 100%); }
+.scene.neon::after{ opacity:.55; mix-blend-mode:screen;
+  background:radial-gradient(60% 40% at 25% 24%,#ff3fb466,transparent),radial-gradient(50% 40% at 80% 30%,#33e1ff66,transparent); }
+.scene.neon::before{ top:58%; opacity:.55; transform:perspective(220px) rotateX(62deg); transform-origin:bottom;
+  background:repeating-linear-gradient(#0000 0 36px,#ff45c9 36px 38px), repeating-linear-gradient(90deg,#33e1ff66 0 2px,transparent 2px 9%); }
+
+/* FLORESTA — verde, luz filtrada e árvores */
+.scene.floresta{ background:linear-gradient(180deg,#9cc96f 0%,#5a9e4f 30%,#2f6b3a 70%,#1f4a2a 100%); }
+.scene.floresta::before{ opacity:.5; background:linear-gradient(120deg,#fffde066 0 7%,transparent 20%),linear-gradient(72deg,#fffde03a 0 6%,transparent 18%); }
+.scene.floresta::after{ top:auto; height:48%;
+  background:radial-gradient(58px 92px at 12% 100%,#173a20 60%,transparent 62%),radial-gradient(74px 120px at 30% 100%,#1c4327 60%,transparent 62%),
+    radial-gradient(60px 96px at 86% 100%,#173a20 60%,transparent 62%),radial-gradient(70px 112px at 68% 100%,#1c4327 60%,transparent 62%); }
+
+/* CIDADE À NOITE — prédios com janelas acesas */
+.scene.cidade{ background:linear-gradient(180deg,#101838 0%,#22315e 55%,#3a4a72 100%); }
+.scene.cidade::after{ top:auto; height:62%;
+  background:linear-gradient(#0b1230,#0b1230) 6% 100%/14% 70% no-repeat, linear-gradient(#0d1636,#0d1636) 24% 100%/12% 90% no-repeat,
+    linear-gradient(#0b1230,#0b1230) 44% 100%/16% 58% no-repeat, linear-gradient(#0d1636,#0d1636) 66% 100%/12% 82% no-repeat,
+    linear-gradient(#0b1230,#0b1230) 84% 100%/14% 74% no-repeat; }
+.scene.cidade::before{ top:auto; height:62%; opacity:.9;
+  background-image:radial-gradient(2px 2px at 9% 62%,#ffdf7a,transparent),radial-gradient(2px 2px at 26% 52%,#ffdf7a,transparent),
+    radial-gradient(2px 2px at 47% 66%,#ffe08a,transparent),radial-gradient(2px 2px at 69% 56%,#ffdf7a,transparent),
+    radial-gradient(2px 2px at 86% 64%,#ffe08a,transparent),radial-gradient(2px 2px at 30% 74%,#ffdf7a,transparent); }
+
+/* DESERTO — areia, sol forte e dunas */
+.scene.deserto{ background:linear-gradient(180deg,#f4d38a 0%,#eec06a 46%,#e0a95a 100%); }
+.scene.deserto::after{ inset:auto; left:70%; top:14%; width:68px; height:68px; border-radius:50%;
+  background:radial-gradient(circle,#fff7d6,#ffe89a 60%,#ffd670 100%); box-shadow:0 0 50px #ffdf8caa; }
+.scene.deserto::before{ top:auto; height:46%;
+  background:radial-gradient(120px 60px at 20% 100%,#d99a4e 60%,transparent 62%),radial-gradient(160px 72px at 60% 100%,#cf8f45 60%,transparent 62%),radial-gradient(120px 56px at 92% 100%,#d99a4e 60%,transparent 62%); }
+
+/* FUNDO DO MAR — azul, raios de luz e bolhas subindo */
+.scene.mar{ background:linear-gradient(180deg,#6fd0e6 0%,#2f8fc0 45%,#0f3d66 100%); }
+.scene.mar::before{ opacity:.4; mix-blend-mode:screen;
+  background:linear-gradient(200deg,#dffaff,transparent 55%) 26% 0/16% 100% no-repeat, linear-gradient(160deg,#dffaff,transparent 55%) 62% 0/14% 100% no-repeat; }
+.scene.mar::after{ opacity:.7; animation:bolhas 6s linear infinite;
+  background-image:radial-gradient(4px 4px at 20% 80%,#ffffffaa,transparent),radial-gradient(3px 3px at 40% 60%,#ffffff99,transparent),
+    radial-gradient(5px 5px at 66% 74%,#ffffffaa,transparent),radial-gradient(3px 3px at 82% 55%,#ffffff88,transparent),
+    radial-gradient(4px 4px at 52% 40%,#ffffff88,transparent); }
+
+/* FESTA — cores quentes, faixa de bandeirinhas e confete */
+.scene.festa{ background:linear-gradient(180deg,#7a3f9e 0%,#c0498a 45%,#e2725b 100%); }
+.scene.festa::before{ top:0; height:26px; opacity:.92;
+  background:repeating-linear-gradient(90deg,#f2c230 0 20px,#2a7f7f 20px 40px,#fff6e9 40px 60px,#e2725b 60px 80px); }
+.scene.festa::after{ opacity:.85;
+  background-image:radial-gradient(3px 3px at 15% 30%,#f2c230,transparent),radial-gradient(3px 3px at 40% 22%,#fff6e9,transparent),
+    radial-gradient(3px 3px at 66% 34%,#2a7f7f,transparent),radial-gradient(3px 3px at 85% 26%,#f2c230,transparent),
+    radial-gradient(3px 3px at 28% 52%,#fff6e9,transparent),radial-gradient(3px 3px at 74% 56%,#f2c230,transparent); }
+
+@keyframes drift{ from{ transform:translateX(-5%);} to{ transform:translateX(5%);} }
+@keyframes twinkle{ 0%,100%{ opacity:.5;} 50%{ opacity:.95;} }
+@keyframes bolhas{ from{ transform:translateY(6%);} to{ transform:translateY(-6%);} }
+#out, #outr{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:2; }   /* #outr: canvas dos quadros recebidos no modo competitivo (2D), à parte do #out (WebGL do mímico) */
+/* Tela cheia: a .stage vira a tela toda (landscape no PC), mas o vídeo pode ser retrato (celular).
+   'cover' cortava a cabeça/laterais pra encher -> em tela cheia usa 'contain' = mostra o vídeo INTEIRO,
+   com barras escuras nas sobras. (:fullscreen e :-webkit-full-screen precisam de regras SEPARADAS —
+   um seletor não reconhecido invalidaria a lista toda.) Só afeta tela cheia; a view normal segue igual. */
+.stage:fullscreen{ background:#0b0f18; }
+.stage:fullscreen #out, .stage:fullscreen #outr, .stage:fullscreen .acfreeze{ object-fit:contain; }
+.stage:fullscreen .scene{ display:none; }
+.stage:-webkit-full-screen{ background:#0b0f18; }
+.stage:-webkit-full-screen #out, .stage:-webkit-full-screen #outr, .stage:-webkit-full-screen .acfreeze{ object-fit:contain; }
+.stage:-webkit-full-screen .scene{ display:none; }
+#vid,#rvid{ display:none; }
+/* brilho de tela + vinheta, por cima de tudo */
+.stage::after{ content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+  box-shadow:inset 0 2px 14px rgba(255,255,255,.14), inset 0 -30px 60px rgba(0,0,0,.28);
+  border-radius:inherit; }
+/* estado vazio (antes de entrar em cena) */
+.vazio{ position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; gap:8px;
+  align-items:center; justify-content:center; text-align:center; color:#fff;
+  background:radial-gradient(70% 70% at 50% 45%, rgba(27,37,54,.35), rgba(27,37,54,.72)); }
+.vazio .em{ font-size:46px; animation:bobf 2.4s ease-in-out infinite; filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.vazio .vt{ font-family:"Baloo 2"; font-weight:600; font-size:18px; text-shadow:0 2px 6px rgba(0,0,0,.4); }
+.vazio .vs{ font-size:13px; color:#e7edf5cc; max-width:78%; }
+
+/* -------- palpite + feedback -------- */
+.guess{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; }
+input#palpite{ font-family:"Nunito"; font-weight:700; font-size:17px; color:var(--ink);
+  width:min(78vw,380px); padding:13px 16px; border-radius:14px; background:var(--inset);
+  border:2.5px solid transparent; border-bottom:4px solid var(--edge); box-shadow:inset 0 2px 5px rgba(96,64,28,.14);
+  transition:border-color .15s; }
+input#palpite::placeholder{ color:var(--ink-faint); font-weight:600; }
+input#palpite:focus{ outline:none; border-color:var(--teal); }
+input#palpite:focus-visible{ border-color:var(--teal); box-shadow:0 0 0 3px rgba(42,127,127,.5); }   /* E2: anel de foco por teclado */
+.feedback{ font-family:"Baloo 2"; font-weight:600; font-size:17px; min-height:26px; display:inline-flex; align-items:center; }
+.feedback.ok{ color:var(--ok); animation:pop .35s; }
+.feedback.no{ color:var(--no); animation:shake .38s; }
+
+/* -------- status + notas -------- */
+.status{ align-self:center; text-align:center; font-size:14px; font-weight:700; color:var(--ink-soft);
+  background:var(--plate); border:1.5px solid var(--line); border-radius:999px; padding:8px 18px;
+  box-shadow:var(--sh-1); min-height:20px; max-width:96%; }
+.note{ font-size:12.5px; color:var(--ink-faint); text-align:center; line-height:1.5; max-width:640px; margin:0 auto; }
+.note code{ background:var(--inset); padding:1px 6px; border-radius:6px; font-family:ui-monospace,Menlo,monospace; }
+/* O aviso de privacidade é TRANQUILIZAÇÃO, não chamada pra ação — e como caixa creme acesa sobre o
+   fundo escuro ele pesava mais que os próprios botões de jogar, que é o que o dono viu como "feio".
+   Agora ele recua: vidro fosco discreto, texto miúdo, e o negrito carregando a parte que importa.
+   Só o index e o jogonet usam esta classe, e nos dois o fundo é escuro. */
+.privacy{ display:flex; gap:9px; align-items:flex-start; font-size:12px; line-height:1.55;
+  color:#b3a8cc; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+  border-radius:14px; padding:10px 14px; max-width:600px; margin:0 auto; }
+.privacy b{ color:#e4dbf5; font-weight:800; }
+.privacy .lk{ font-size:14px; opacity:.75; }
+
+/* -------- landing (index) -------- */
+/* padding menor desde que o cartão "quem é você" entrou na landing: com 24px em cima, a página
+   passava da dobra no desktop e o rodapé caía pra fora sem necessidade. */
+.hero{ text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 0 4px; }
+.hero .logo{ font-family:"Baloo 2"; font-weight:800; font-size:clamp(44px,12vw,86px); letter-spacing:1px; color:var(--ink); line-height:.95; }
+.hero .logo .bang{ color:var(--terra); }
+.hero .tag{ font-size:clamp(15px,3.4vw,18px); color:var(--ink-soft); font-weight:700; max-width:440px; }
+/* Uma porta só, desde o modo único. A grade fixa de 2 colunas deixava o card sozinho estreito e
+   encostado à esquerda, com um buraco do lado — auto-fit centraliza sozinho, e volta a duas
+   colunas por conta própria se um dia houver dois cards de novo. */
+.menu{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr)); gap:16px;
+  margin:8px auto 0; width:100%; max-width:540px; }
+.card{ text-decoration:none; color:var(--ink); display:flex; flex-direction:column; gap:6px; text-align:left;
+  padding:22px 22px 20px; border-radius:24px 20px 26px 18px; box-shadow:var(--sh-2); transition:transform .12s, box-shadow .15s; }
+.card:hover{ transform:translateY(-3px); box-shadow:var(--sh-3); }
+.card .ci{ font-size:34px; }
+.card .ct{ font-family:"Baloo 2"; font-weight:700; font-size:21px; }
+.card .cd{ font-size:13.5px; line-height:1.45; }
+.card.play{ background:linear-gradient(165deg,#e77c66,var(--terra)); color:#fff; border-bottom:5px solid var(--terra-deep); text-shadow:0 1px 2px rgba(0,0,0,.32); }
+.card.play .cd{ color:#fff2ec; }
+.foot{ text-align:center; font-size:12px; color:var(--ink-faint); margin-top:6px; }
+
+/* -------- painel dev (log escondido) -------- */
+#devBtn{ position:fixed; right:calc(14px + env(safe-area-inset-right,0px)); bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:40; width:44px; height:44px; border-radius:14px 11px 15px 10px;
+  border:0; cursor:pointer; background:var(--plate); border-bottom:3px solid var(--edge); box-shadow:var(--sh-2);
+  font-size:19px; color:var(--ink-soft); opacity:.55; transition:opacity .15s, transform .1s; }
+#devBtn:hover{ opacity:1; }
+#devBtn:active{ transform:translateY(2px); }
+.dev{ position:fixed; right:calc(14px + env(safe-area-inset-right,0px)); bottom:calc(64px + env(safe-area-inset-bottom,0px)); z-index:40; width:min(92vw,420px);
+  background:#1b2330; border-radius:16px; box-shadow:var(--sh-3); overflow:hidden; }
+.dev-head{ display:flex; align-items:center; justify-content:space-between; padding:9px 12px; color:#cdd7e3;
+  font-family:"Baloo 2"; font-size:13px; background:#232d3d; }
+.dev-head button{ background:transparent; border:0; color:#8fa0b4; cursor:pointer; font-size:16px; }
+.log{ font-family:ui-monospace,Menlo,monospace; font-size:11px; line-height:1.5; color:#9fb4cc;
+  padding:10px 12px; max-height:200px; overflow:auto; white-space:pre-wrap; margin:0; }
+
+.hidden{ display:none !important; }
+
+/* -------- animações -------- */
+@keyframes rise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+@keyframes bump{ 0%{ transform:scale(1); } 35%{ transform:scale(1.35) rotate(-4deg); } 70%{ transform:scale(.95); } 100%{ transform:scale(1); } }
+@keyframes pop{ 0%{ transform:scale(.7); opacity:0; } 60%{ transform:scale(1.12); } 100%{ transform:scale(1); opacity:1; } }
+@keyframes shake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+@keyframes live{ 0%{ box-shadow:0 0 0 0 rgba(42,127,127,.5); } 70%{ box-shadow:0 0 0 7px rgba(42,127,127,0); } 100%{ box-shadow:0 0 0 0 rgba(42,127,127,0); } }
+@keyframes bobf{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-8px) rotate(3deg); } }
+@keyframes wordpop{ 0%{ transform:scale(1);} 40%{ transform:scale(1.14); color:var(--teal-deep);} 100%{ transform:scale(1);} }
+@keyframes stfade{ from{ opacity:.15; transform:translateY(-3px);} to{ opacity:1; transform:none;} }
+@keyframes conf{ 0%{ transform:translate(0,0) scale(.4) rotate(0); opacity:1;} 100%{ transform:translate(var(--dx),var(--dy)) scale(1) rotate(210deg); opacity:0;} }
+.word .txt.pop2{ display:inline-block; animation:wordpop .45s; }
+.status.fade{ animation:stfade .3s; }
+.confetti{ position:fixed; inset:0; pointer-events:none; z-index:60; }
+.confetti i{ position:absolute; width:9px; height:9px; margin:-4px; border-radius:2px; animation:conf .85s ease-out forwards; }
+
+/* toast (avisos leves, some sozinho) — o único escuro é a tinta */
+.toast-wrap{ position:fixed; left:0; right:0; bottom:calc(22px + env(safe-area-inset-bottom,0px)); z-index:70; display:flex; flex-direction:column;
+  align-items:center; gap:8px; pointer-events:none; padding:0 12px; }
+.toast{ background:var(--ink); color:var(--creme); font-family:"Baloo 2"; font-weight:600; font-size:14px;
+  padding:10px 18px; border-radius:14px 11px 15px 10px; box-shadow:var(--sh-3); border-bottom:3px solid #1b2432;
+  max-width:92vw; animation:toastin .3s both; }
+.toast.out{ animation:toastout .3s both; }
+@keyframes toastin{ from{ opacity:0; transform:translateY(16px) scale(.96);} to{ opacity:1; transform:none;} }
+@keyframes toastout{ to{ opacity:0; transform:translateY(10px) scale(.98);} }
+
+/* spinner no status quando algo está "trabalhando" (carregando/conectando/esperando) */
+@keyframes spin{ to{ transform:rotate(360deg);} }
+.status.working::before{ content:""; display:inline-block; width:13px; height:13px; margin-right:9px; vertical-align:-1px;
+  border:2.5px solid var(--ink-faint); border-top-color:var(--teal); border-radius:50%; animation:spin .8s linear infinite; }
+
+/* stagger de entrada */
+.app > *{ animation:rise .5s both; }
+.app > *:nth-child(2){ animation-delay:.05s; }
+.app > *:nth-child(3){ animation-delay:.10s; }
+.app > *:nth-child(4){ animation-delay:.15s; }
+.app > *:nth-child(5){ animation-delay:.20s; }
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.001s !important; animation-iteration-count:1 !important; }
+}
+
+/* -------- responsivo (celular é o alvo) -------- */
+@media (max-width:560px){
+  .brand-mark{ width:44px; height:44px; font-size:23px; }
+  .roles{ gap:10px; }
+  .role{ padding:16px 10px; }
+  .role .ico{ font-size:32px; } .role .rt{ font-size:17px; } .role .rd{ font-size:12px; }
+  .gamebar{ gap:10px; padding:10px 12px; }
+  .word .txt{ font-size:24px; }
+  .btn{ font-size:15px; }
+  input#sala{ width:150px; font-size:22px; letter-spacing:4px; }
+  .menu{ grid-template-columns:1fr; }
+  .dev{ left:14px; right:14px; width:auto; }
+  #segCena .ct{ display:none; }          /* no celular, cenário vira só emoji */
+  #segCena .ce{ font-size:19px; }
+}
+
+/* botões de cenário com emoji + rótulo */
+.seg button{ display:inline-flex; align-items:center; gap:5px; }
+.seg .ce{ font-size:15px; line-height:1; }
+#segCena{ max-width:100%; overflow-x:auto; scrollbar-width:none; }   /* muitos cenários -> rola sem estourar */
+#segCena::-webkit-scrollbar{ display:none; }
+#segCena button{ flex:none; }
+
+/* landing: máscaras flutuando ao fundo + recorde */
+.floaties{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+
+/* ═══════════ PADRÃO DE FUNDO ═══════════
+   O que faz o fundo do Gartic parecer VIVO não é a cor — é a densidade: um ladrilho de rabiscos em
+   linha repetido pela tela inteira, sem buraco. O nosso tinha 16 emojis a 11% de opacidade,
+   espaçados demais pra virar textura: lia como manchas soltas, não como padrão.
+   Aqui entra o ladrilho (máscaras, balão de fala, nota, claquete, cortina, coração, brilho,
+   interrogação) e os emojis à deriva continuam por cima.
+   Mora no .floaties porque as duas camadas do body já estão ocupadas: ::before é o grão e ::after
+   é a vinheta de palco.
+   A deriva é por TRANSFORM e não por background-position: transform é composto na GPU, e um fundo
+   que repinta a tela inteira a cada quadro seria roubo de CPU num jogo que processa vídeo ao vivo.
+   Por isso também PARA durante a partida — ali cada milissegundo é do recorte. */
+.floaties::before, .floaties::after{
+  content:""; position:absolute; inset:-260px; pointer-events:none; background-repeat:repeat;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23ffffff' stroke-opacity='.085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='34' cy='30' r='15'/%3E%3Cpath d='M28 26h3M37 26h3M28 35q6 6 12 0'/%3E%3Cpath d='M104 18h36a6 6 0 016 6v14a6 6 0 01-6 6h-22l-9 9v-9h-5a6 6 0 01-6-6V24a6 6 0 016-6z'/%3E%3Cpath d='M184 22v26'/%3E%3Ccircle cx='178' cy='50' r='6'/%3E%3Cpath d='M184 22q9 2 11 8'/%3E%3Cpath d='M62 84l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z'/%3E%3Crect x='118' y='96' width='44' height='26' rx='3'/%3E%3Cpath d='M118 106h44M128 96l-4 10M140 96l-4 10M152 96l-4 10'/%3E%3Cpath d='M36 184l-9-9q-7-7 0-13 5-4 9 2 4-6 9-2 7 6 0 13z'/%3E%3Cpath d='M94 150h52M100 150v36q11 5 22 0 11-5 22 0v-36'/%3E%3Cpath d='M181 164q0-8 8-8t8 8q0 6-8 9v5'/%3E%3Cpath d='M196 124l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z'/%3E%3Ccircle cx='72' cy='168' r='10'/%3E%3Cpath d='M68 165h2M74 165h2M68 171q4 4 8 0'/%3E%3C/svg%3E");
+}
+.floaties::before{ background-size:220px 220px; animation:padrao 130s linear infinite; }
+/* segundo passe, menor, mais fraco e em diagonal contrária: é o que impede o olho de achar a grade */
+.floaties::after{ background-size:132px 132px; background-position:44px 70px; opacity:.6;
+  animation:padrao2 190s linear infinite; }
+@keyframes padrao{  to{ transform:translate3d(-220px,-220px,0); } }
+@keyframes padrao2{ to{ transform:translate3d(132px,-132px,0); } }
+body.em-jogo .floaties::before, body.em-jogo .floaties::after{ animation:none; }
+@media (prefers-reduced-motion:reduce){ .floaties::before, .floaties::after{ animation:none; } }
+/* objetos temáticos espalhados pela tela — TODOS na mesma opacidade, tamanhos variados */
+.floaties span{ position:absolute; opacity:.11; filter:blur(.3px); animation:floaty 24s ease-in-out infinite; }
+.floaties span:nth-of-type(1){  left:4%;   top:10%;   font-size:66px; animation-delay:0s; }
+.floaties span:nth-of-type(2){  left:23%;  top:6%;    font-size:34px; animation-delay:-3s; }
+.floaties span:nth-of-type(3){  left:43%;  top:12%;   font-size:46px; animation-delay:-6s; }
+.floaties span:nth-of-type(4){  right:24%; top:8%;    font-size:30px; animation-delay:-9s; }
+.floaties span:nth-of-type(5){  right:5%;  top:13%;   font-size:56px; animation-delay:-12s; }
+.floaties span:nth-of-type(6){  left:12%;  top:32%;   font-size:40px; animation-delay:-15s; }
+.floaties span:nth-of-type(7){  right:13%; top:30%;   font-size:50px; animation-delay:-18s; }
+.floaties span:nth-of-type(8){  left:34%;  top:40%;   font-size:30px; animation-delay:-21s; }
+.floaties span:nth-of-type(9){  right:33%; top:44%;   font-size:60px; animation-delay:-2s; }
+.floaties span:nth-of-type(10){ left:6%;   top:56%;   font-size:44px; animation-delay:-5s; }
+.floaties span:nth-of-type(11){ right:6%;  top:58%;   font-size:36px; animation-delay:-8s; }
+.floaties span:nth-of-type(12){ left:22%;  top:72%;   font-size:52px; animation-delay:-11s; }
+.floaties span:nth-of-type(13){ right:23%; top:70%;   font-size:38px; animation-delay:-14s; }
+.floaties span:nth-of-type(14){ left:44%;  bottom:9%; font-size:34px; animation-delay:-17s; }
+.floaties span:nth-of-type(15){ left:7%;   bottom:7%; font-size:60px; animation-delay:-20s; }
+.floaties span:nth-of-type(16){ right:8%;  bottom:8%; font-size:46px; animation-delay:-23s; }
+@keyframes floaty{ 0%,100%{ transform:translateY(0) rotate(-6deg);} 50%{ transform:translateY(-22px) rotate(6deg);} }
+.hero-rec{ font-family:"Baloo 2"; font-weight:600; font-size:15px; color:var(--teal-deep);
+  background:var(--teal-tint); padding:5px 14px; border-radius:999px; }
+.devhist{ font-family:ui-monospace,Menlo,monospace; font-size:11px; color:#c9b26a; padding:6px 12px 0; word-break:break-word; }
+
+/* controles dentro do palco */
+.stage-full{ position:absolute; right:10px; bottom:10px; z-index:5; width:44px; height:44px; border:0; cursor:pointer;
+  border-radius:11px 8px 12px 7px; background:#1b2536cc; color:#fff; font-size:16px; box-shadow:var(--sh-1);
+  transition:transform .1s, background .15s; }
+.stage-full:hover{ background:#1b2536ee; transform:translateY(-1px); }
+.stage-full:focus-visible{ outline:3px solid var(--teal); outline-offset:2px; }
+.ao-vivo{ position:absolute; left:12px; top:12px; z-index:5; display:inline-flex; align-items:center; gap:7px;
+  font-family:"Baloo 2"; font-weight:600; font-size:12px; color:#fff; background:#1b2536aa; padding:4px 10px 4px 8px; border-radius:999px; }
+.ao-vivo .rd{ width:8px; height:8px; border-radius:50%; background:#ff4d4d; box-shadow:0 0 0 0 #ff4d4daa; animation:vivo 1.6s infinite; }
+@keyframes vivo{ 0%{ box-shadow:0 0 0 0 #ff4d4daa;} 70%{ box-shadow:0 0 0 7px #ff4d4d00;} 100%{ box-shadow:0 0 0 0 #ff4d4d00;} }
+
+/* preferência de reduzir animações (tecla A) */
+body.sem-anim *, body.sem-anim *::before, body.sem-anim *::after{ animation:none !important; transition:none !important; }
+
+/* atalhos no painel "como jogar" */
+.atalhos{ font-size:12px; color:var(--ink-soft); margin-top:12px; text-align:center; line-height:1.9; }
+.atalhos b{ background:var(--inset); padding:1px 6px; border-radius:5px; font-family:ui-monospace,Menlo,monospace; font-weight:700; }
+
+/* botão flutuante de ajuda (?) — irmão do ⚙ dev, do outro lado */
+.fab{ position:fixed; left:calc(14px + env(safe-area-inset-left,0px)); bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:40; width:44px; height:44px; border:0; cursor:pointer;
+  border-radius:15px 12px 16px 11px; background:linear-gradient(180deg,#37908f,var(--teal)); color:#fff;
+  border-bottom:3px solid var(--teal-deep); box-shadow:var(--sh-2); font-family:"Baloo 2"; font-weight:700; font-size:22px;
+  transition:transform .1s, box-shadow .15s; }
+.fab:hover{ transform:translateY(-2px); box-shadow:var(--sh-3); } .fab:active{ transform:translateY(1px); }
+.fab:focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
+
+/* botão de mudo (canto superior direito) */
+.mute{ position:fixed; right:calc(14px + env(safe-area-inset-right,0px)); top:calc(14px + env(safe-area-inset-top,0px)); z-index:40; width:44px; height:44px; border:0; cursor:pointer;
+  border-radius:13px 10px 14px 9px; background:var(--plate); border-bottom:3px solid var(--edge); box-shadow:var(--sh-2);
+  font-size:18px; transition:transform .1s, box-shadow .15s; }
+.mute:hover{ transform:translateY(-2px); box-shadow:var(--sh-3); } .mute:active{ transform:translateY(1px); }
+.mute:focus-visible{ outline:3px solid var(--teal); outline-offset:2px; }
+
+/* painel "como jogar" — placa de argila CLARA (não modal escuro), sobre um véu quente */
+.ajuda{ position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:18px;
+  background:rgba(60,40,20,.30); animation:rise .22s both; }
+.ajuda-card{ position:relative; width:min(440px,100%); max-height:calc(100vh - 36px); overflow-y:auto; }   /* E5: rola se a tela for baixa (card cresceu com a animação) */
+.ajuda-card h2{ font-family:"Baloo 2"; font-size:26px; color:var(--ink); margin:0 0 14px; }
+.ajuda-x{ position:absolute; top:8px; right:10px; background:transparent; border:0; font-size:20px; color:var(--ink-soft); cursor:pointer; line-height:1; }
+.passos{ list-style:none; margin:0 0 16px; padding:0; display:flex; flex-direction:column; gap:12px; }
+.passos li{ display:flex; gap:12px; align-items:flex-start; font-size:15px; line-height:1.45; color:var(--ink); }
+.passos .pn{ flex:none; width:28px; height:28px; border-radius:9px 7px 10px 6px; display:grid; place-items:center;
+  font-family:"Baloo 2"; font-weight:700; color:#fff; background:var(--terra); border-bottom:2px solid var(--terra-deep); }
+.ajuda-card .btn.primary{ width:100%; justify-content:center; }
+
+/* skip-link (acessibilidade) */
+.skip{ position:absolute; left:-9999px; top:0; z-index:100; background:var(--ink); color:var(--creme);
+  padding:9px 15px; border-radius:10px; font-weight:800; }
+.skip:focus{ left:12px; top:12px; }
+
+/* ═══════════ GLOW-UP: de "papelão" pra JOGO (palco dramático + peças com brilho) ═══════════ */
+body{
+  color:var(--creme);
+  background:
+    radial-gradient(80% 50% at 50% -6%, rgba(242,194,48,.22), transparent 58%),
+    radial-gradient(50% 40% at 15% 12%, rgba(226,114,91,.16), transparent 60%),
+    radial-gradient(50% 45% at 88% 18%, rgba(42,127,127,.16), transparent 60%),
+    radial-gradient(130% 110% at 50% 0%, #3a2b57 0%, #251b3e 45%, #150f28 100%) fixed !important;
+}
+body::before{ /* grão sutil — mata o "chapado" */
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.06; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+body::after{ /* vinheta de palco */
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; box-shadow:inset 0 0 240px 60px rgba(0,0,0,.6); }
+/* fundo: objetos temáticos definidos no bloco .floaties acima; aqui só garante que aparecem no palco escuro */
+.floaties{ display:block; }
+
+/* texto solto no palco = claro (dentro das placas continua tinta) */
+.brand h1{ color:#fff8ee !important; text-shadow:0 2px 10px rgba(0,0,0,.55), 0 0 30px rgba(242,194,48,.18); }
+.brand h1 .bang{ color:#ff6a4d !important; }
+.brand-sub{ color:#d9cef2cc !important; }
+.lobby-q{ color:#f6efe1 !important; }   /* ORG: "Como vamos jogar?" ficava escuro/ilegível no palco — clareia junto com o resto do texto solto */
+.lobby-sub{ color:#c3b8dd !important; }   /* mesma armadilha: texto novo solto no palco nasce com a tinta escura e some no fundo */
+.note{ color:#c7bce0c0 !important; } .note code{ background:#ffffff18; color:#efe6ff; }  /* B4: alpha a0->c0 = passa AA no palco */
+.foot{ color:#a99fc0 !important; }
+.seg-label{ color:#d8ceeccc !important; }
+
+/* LOGO da landing — com relevo, gradiente quente e brilho */
+.hero .logo{
+  background:linear-gradient(180deg,#fff6df 0%,#ffd98a 52%,#f0a93e 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
+  filter:drop-shadow(0 3px 0 #7a3a1f) drop-shadow(0 7px 12px rgba(0,0,0,.55)); }
+.hero .logo .bang{ -webkit-text-fill-color:#ff6a4d; }
+.hero .tag{ color:#e9dfffcc !important; }
+
+/* ═══ TÍTULO VIVO — "quique" (escolha da vitrine): letras de tamanhos variados + onda em cascata ═══ */
+/* wrapper inline-flex: serve tanto no hero (index) quanto no header .brand h1 (jogonet); tamanho herda do container */
+.wordmark.viva{ display:inline-flex; align-items:center; line-height:1; }
+.wordmark.viva .l{ display:inline-block; transform:rotate(var(--rot,0deg));
+  background:linear-gradient(180deg,#fff6df 0%,#ffd98a 52%,#f0a93e 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
+  filter:drop-shadow(0 2px 0 #7a3a1f) drop-shadow(0 4px 7px rgba(0,0,0,.45));
+  animation:wmWave 1.8s ease-in-out infinite; animation-delay:calc(var(--i,0)*.085s); will-change:transform; }
+.wordmark.viva .l.bang{ background:none; -webkit-text-fill-color:#ff6a4d; color:#ff6a4d;
+  filter:drop-shadow(0 2px 0 #8a2f1c) drop-shadow(0 4px 7px rgba(0,0,0,.45)); }
+@keyframes wmWave{ 0%,58%,100%{ transform:translateY(0) rotate(var(--rot,0deg)); } 29%{ transform:translateY(-.16em) rotate(var(--rot,0deg)); } }
+body.sem-anim .wordmark.viva .l{ animation:none; }
+@media (prefers-reduced-motion:reduce){ .wordmark.viva .l{ animation:none; } }
+
+/* PEÇAS com brilho e profundidade (não cartolina) */
+.plate, .gamebar, .card, .role, .status, .privacy, .ajuda-card, .sala, #salaSet{
+  box-shadow:0 22px 48px -16px rgba(0,0,0,.72), 0 4px 0 rgba(60,30,10,.18),
+    inset 0 2px 0 rgba(255,255,255,.75), inset 0 -4px 10px rgba(120,80,40,.10) !important; }
+.card.play, .role.mimico{ background:linear-gradient(170deg,#ef8b73 0%,#e2725b 55%,#cf5f49 100%) !important; }
+.card:hover, .role:hover{ box-shadow:0 30px 60px -14px rgba(0,0,0,.78), 0 0 40px rgba(242,194,48,.14), inset 0 2px 0 rgba(255,255,255,.8) !important; }
+
+/* BOTÕES glossy com brilho */
+.btn{ box-shadow:0 6px 0 rgba(0,0,0,.22), inset 0 2px 0 rgba(255,255,255,.55), 0 12px 22px -8px rgba(0,0,0,.5) !important; }
+.btn.primary, .role.mimico{ }
+.btn.primary{ box-shadow:0 6px 0 var(--terra-deep), inset 0 2px 0 rgba(255,255,255,.4), 0 14px 26px -8px rgba(226,114,91,.5), 0 0 26px rgba(226,114,91,.25) !important; }
+.btn.action{ box-shadow:0 6px 0 var(--teal-deep), inset 0 2px 0 rgba(255,255,255,.4), 0 14px 26px -8px rgba(42,127,127,.5), 0 0 24px rgba(42,127,127,.25) !important; }
+.btn:active{ box-shadow:0 2px 0 rgba(0,0,0,.22), inset 0 2px 0 rgba(255,255,255,.5) !important; }
+
+/* marca-tile glossy */
+.brand-mark{ background:linear-gradient(160deg,#ef8b73,#d3624c) !important;
+  box-shadow:0 10px 24px -6px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -4px 8px rgba(0,0,0,.2) !important; }
+
+/* ═══════════ ÍCONES À MÃO (SVG) no lugar dos emoji ═══════════ */
+.brand-mark{ font-size:0 !important; color:transparent;
+  background:url(icones/mascaras.svg) center/76% no-repeat, linear-gradient(160deg,#ef8b73,#d3624c) !important; }
+.role .ico{ font-size:0; display:inline-block; width:56px; height:52px; margin:0 auto;
+  background-repeat:no-repeat; background-position:center; background-size:contain; filter:drop-shadow(0 3px 5px rgba(0,0,0,.3)); }
+.role.mimico .ico{ background-image:url(icones/mascara.svg); }
+.role.adiv .ico{ background-image:url(icones/lupa.svg); }
+.card .ci{ font-size:0; display:inline-block; width:46px; height:46px;
+  background-repeat:no-repeat; background-position:left center; background-size:contain; filter:drop-shadow(0 3px 5px rgba(0,0,0,.32)); }
+.card.play .ci{ background-image:url(icones/globo.svg); }
+.vazio .em{ font-size:0 !important; display:inline-block; width:70px; height:64px; margin:0 auto;
+  background-image:url(icones/mascaras.svg); background-size:contain; background-repeat:no-repeat; background-position:center;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+
+/* ==================== ACABAMENTO DOS BOTÕES GRANDES (.role e .card) ====================
+   Craft, não identidade: mesma paleta, mesmas formas, mesmos ícones. O que faltava era o botão
+   PARECER um objeto com volume em vez de um retângulo pintado — luz caindo no topo, sombra que
+   acompanha o movimento, e afundar de verdade quando o dedo encosta.
+   Fica no FIM do arquivo de propósito: assim vence as variantes (.role.mimico, .card.play) sem
+   precisar reescrever nenhuma delas — e some inteiro se for pra reverter.
+   .role e .card também são usadas por duo.html, jogo.html e audio-teste.html: por isso só se mexe
+   em sombra, brilho e movimento, que valem igual em qualquer uma. */
+.role, .card{ position:relative; overflow:hidden;
+  box-shadow:var(--sh-2), inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(0,0,0,.05);
+  transition:transform .13s cubic-bezier(.2,.7,.3,1), box-shadow .18s, filter .18s; }
+/* a luz do topo: um véu que desce e some — é o que separa "pintado" de "moldado" */
+.role::after, .card::after{ content:""; position:absolute; left:0; right:0; top:0; height:46%;
+  background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,0)); pointer-events:none; }
+.role:hover, .card:hover{ transform:translateY(-3px); filter:saturate(1.04);
+  box-shadow:var(--sh-3), inset 0 1px 0 rgba(255,255,255,.42); }
+.role:active, .card:active{ transform:translateY(1px);
+  box-shadow:var(--sh-1), inset 0 2px 7px rgba(0,0,0,.15); }
+@media (prefers-reduced-motion:reduce){ .role, .card{ transition:none; }
+  .role:hover, .card:hover, .role:active, .card:active{ transform:none; } }
+
+/* o título do lobby e a linha embaixo dele formam UM bloco — antes flutuavam com o mesmo respiro
+   que separava os cartões, e a frase parecia solta em vez de explicar o título */
+.lobby-q{ margin-bottom:2px; }
+.lobby{ gap:10px; }
+
+/* ===== QUEM É VOCÊ — avatar, nome e idioma. No ui.css porque as DUAS portas de entrada usam:
+   a tela inicial (index.html) e o lobby do jogo, pra quem chega direto por um convite. ===== */
+.eu-card{ display:flex; align-items:center; gap:14px; width:100%; max-width:440px; margin:2px auto 0;
+  padding:12px 14px; border-radius:18px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); }
+.eu-av{ position:relative; flex:0 0 auto; width:68px; height:68px; padding:0; border-radius:50%;
+  display:grid; place-items:center; cursor:pointer; background:var(--av-c,#e8834f);
+  border:3px solid rgba(255,255,255,.85); box-shadow:0 6px 16px -6px rgba(0,0,0,.6);
+  transition:transform .13s, box-shadow .18s; }
+.eu-av:hover{ transform:translateY(-2px); box-shadow:0 10px 20px -8px rgba(0,0,0,.7); }
+.eu-av:active{ transform:translateY(1px); }
+.eu-av:focus-visible{ outline:3px solid var(--teal,#2a7f7f); outline-offset:3px; }
+.eu-av-em{ font-size:36px; line-height:1; }
+.eu-av-lapis{ position:absolute; right:-2px; bottom:-2px; width:26px; height:26px; border-radius:50%;
+  display:grid; place-items:center; font-size:12px; background:var(--teal,#2a7f7f);
+  border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.45); }
+.eu-campos{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:6px; text-align:left; }
+.eu-linha{ display:flex; align-items:center; gap:8px; }
+.eu-l{ flex:0 0 auto; font-size:11.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase;
+  color:#b3a8cc; min-width:52px; }
+/* o id vence uma classe sozinha: #festaNick tem regra própria no jogonet */
+.eu-campos #festaNick, .eu-campos #euLang{ flex:1 1 auto; width:100%; min-width:0;
+  font-family:"Baloo 2",sans-serif; font-weight:700; font-size:16px; padding:8px 11px;
+  border-radius:12px; border:2px solid rgba(255,255,255,.15); background:rgba(255,255,255,.08);
+  color:#f6efe1; letter-spacing:0; text-align:left; }
+.eu-campos #festaNick::placeholder{ color:#9086aa; }
+.eu-campos #festaNick:focus, .eu-campos #euLang:focus{ outline:none;
+  border-color:var(--teal,#2a7f7f); background:rgba(255,255,255,.13); }
+.eu-campos #euLang option{ background:#241a3d; color:#f6efe1; }
+
+.eu-nota{ font-size:11.5px; line-height:1.45; text-align:center; max-width:440px; margin:6px auto 0;
+  color:#9c92b8; }
+.eu-nota b{ color:#c3b8dd; }
+
+/* ===== TELA INICIAL: um painel só, com a identidade dentro (inspirado no Gartic) ===== */
+.inicio{ width:100%; max-width:440px; margin:6px auto 0; display:flex; flex-direction:column;
+  align-items:center; gap:12px; padding:18px 18px 20px; }
+.inicio-tit{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:15px; letter-spacing:.4px;
+  text-transform:uppercase; color:var(--teal-deep,#1e5f5f); }
+/* o avatar como herói: 150px, centrado, com o lápis grande o suficiente pra ser alvo de dedo */
+.eu-av.grande{ width:150px; height:150px; border-width:5px; }
+.eu-av.grande .eu-av-em{ font-size:82px; }
+.eu-av.grande .eu-av-lapis{ width:42px; height:42px; font-size:19px; right:2px; bottom:2px; border-width:3px; }
+/* dentro da placa clara o texto volta a ser tinta, e os campos ganham fundo de papel */
+.eu-campos.claro{ width:100%; gap:9px; }
+.eu-campos.claro .eu-l{ min-width:92px; font-size:12.5px; color:var(--ink-soft,#6b7280);
+  display:inline-flex; align-items:center; gap:6px; }
+.eu-campos.claro .eu-l .ei{ font-size:15px; }
+.eu-campos.claro #festaNick, .eu-campos.claro #euLang{ font-size:17px; padding:10px 12px;
+  border:2px solid var(--edge,#e7dcc4); background:var(--inset,#fff6e9); color:var(--ink,#2e3a4e); }
+.eu-campos.claro #festaNick::placeholder{ color:#a99b7f; }
+.eu-campos.claro #festaNick:focus, .eu-campos.claro #euLang:focus{ border-color:var(--teal,#2a7f7f);
+  background:#fff; }
+.eu-campos.claro #euLang option{ background:#fff6e9; color:#2e3a4e; }
+.inicio .eu-nota{ color:var(--ink-faint,#8b8172); margin:0; }
+.inicio .eu-nota b{ color:var(--ink-soft,#6b7280); }
+/* a grade abre DENTRO do painel, colada no avatar — não como um segundo bloco solto embaixo */
+.inicio .eu-grade{ background:var(--inset,#fff6e9); border-color:var(--edge,#e7dcc4); padding:10px; }
+
+/* duas ações lado a lado, como o par ROOMS/PLAY! */
+.inicio-acoes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin-top:2px; }
+/* empilhado no celular, a ação PRINCIPAL sobe: lado a lado ela fica à direita (como o PLAY! do
+   Gartic), mas numa coluna só "à direita" vira "embaixo", e o botão secundário ganhava o topo. */
+@media (max-width:400px){ .inicio-acoes{ grid-template-columns:1fr; }
+  .btn.acao.criar{ order:-1; } }
+/* 19px em negrito não é vaidade: pela WCAG, texto grande (>=18.66px bold) exige 3:1 em vez de 4.5:1,
+   e é o que deixa o branco passar sobre o salmão da marca. Medido: 2.8:1 com o salmão claro de
+   antes, contra um mínimo de 4.5 no tamanho anterior — reprovava dos dois lados. */
+.btn.acao{ display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+  font-family:"Baloo 2",sans-serif; font-weight:800; font-size:19px; padding:14px 14px;
+  border-radius:16px 13px 17px 12px; border-bottom-width:5px; border-bottom-style:solid; }
+.btn.acao .bi{ font-size:19px; }
+.btn.acao.criar{ background:linear-gradient(180deg,#d96b52,#c25a42); color:#fff;
+  border-bottom-color:#a8452f; }
+.btn.acao.entrar{ background:linear-gradient(180deg,#fff,var(--inset,#fff6e9)); color:var(--ink,#2e3a4e);
+  border-bottom-color:var(--edge,#e7dcc4); }
+.btn.acao:hover{ transform:translateY(-2px); }
+.btn.acao:active{ transform:translateY(1px); border-bottom-width:3px; }
+.eu-grade{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; width:100%; max-width:440px;
+  margin:0 auto; padding:12px; border-radius:18px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); }
+@media (max-width:440px){ .eu-grade{ grid-template-columns:repeat(4,1fr); } }
+.eu-op{ aspect-ratio:1; padding:0; border-radius:50%; display:grid; place-items:center; cursor:pointer;
+  font-size:23px; line-height:1; border:3px solid transparent; transition:transform .12s, box-shadow .15s; }
+.eu-op:hover{ transform:scale(1.09); }
+.eu-op:focus-visible{ outline:3px solid var(--teal,#2a7f7f); outline-offset:2px; }
+.eu-op[aria-selected="true"]{ border-color:#fff; box-shadow:0 0 0 3px var(--teal,#2a7f7f); }
+@media (prefers-reduced-motion:reduce){ .eu-av, .eu-op{ transition:none; }
+  .eu-av:hover, .eu-op:hover{ transform:none; } }
+
+/* A marca ficava encostada à esquerda enquanto TODO o resto da tela era centrado — o olho lia
+   como página torta. No jogo ela some (body.em-jogo), então centralizar aqui não custa nada. */
+.brand{ justify-content:center; text-align:center; }
+@media (max-width:520px){ .brand{ flex-direction:column; gap:8px; } }
+
+/* A pílula de status virou a coisa mais clara da tela depois que o aviso de privacidade recuou —
+   e ela é acompanhamento, não ação. Mesmo vidro fosco do aviso: presente, sem gritar. */
+.status{ background:rgba(255,255,255,.055) !important; border-color:rgba(255,255,255,.09) !important;
+  color:#cbc0e4 !important; box-shadow:none !important; }
+body.em-jogo .status{ background:rgba(255,255,255,.05) !important; }

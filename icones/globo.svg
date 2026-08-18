@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs><clipPath id="c"><circle cx="50" cy="50" r="38"/></clipPath></defs>
+  <circle cx="50" cy="50" r="38" fill="#2a7f7f"/>
+  <g clip-path="url(#c)" fill="none" stroke="#fff8ee" stroke-width="4" opacity=".92">
+    <ellipse cx="50" cy="50" rx="16" ry="38"/><line x1="12" y1="50" x2="88" y2="50"/>
+    <path d="M15 33H85M15 67H85"/>
+  </g>
+  <circle cx="50" cy="50" r="38" fill="none" stroke="#1f6161" stroke-width="4"/>
+  <path d="M40 20a30 30 0 0 1 20 0" fill="none" stroke="#fff8ee" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+</svg>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe7da">
+<title>GESTICULA! — recorte entre 2 navegadores (demo)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="brand">
+    <div class="brand-mark">📡</div>
+    <div>
+      <h1>Vídeo entre 2 navegadores <span class="pill">demo</span></h1>
+      <div class="brand-sub">o recorte do mímico viaja por WebRTC e aparece na tela do adivinhador — tijolo 2</div>
+    </div>
+  </header>
+
+  <div class="roles" id="rolePick">
+    <button class="role mimico" id="btnMimico">
+      <span class="ico">🎭</span><span class="rt">Sou o mímico</span><span class="rd">eu envio o recorte</span>
+    </button>
+    <button class="role adiv" id="btnAdiv">
+      <span class="ico">🔍</span><span class="rt">Sou o adivinhador</span><span class="rd">eu recebo o vídeo</span>
+    </button>
+  </div>
+
+  <div class="stage">
+    <div class="scene praia" id="scene"></div>
+    <canvas id="out"></canvas>
+    <video id="vid" playsinline muted></video>
+    <video id="rvid" playsinline muted autoplay></video>
+    <div class="vazio" id="vazio">
+      <span class="em">📡</span>
+      <span class="vt">abra em DUAS janelas</span>
+      <span class="vs">numa seja o mímico, na outra o adivinhador</span>
+    </div>
+  </div>
+
+  <div class="bar hidden" id="mimicoCtl">
+    <span class="peers"><span class="dot"></span><span id="roleBadge">🎭 mímico</span></span>
+    <button id="btnCam" class="btn primary">📷 Câmera</button>
+    <button id="btnTest" class="btn">🧪 Teste</button>
+    <div class="seg" id="segFiltro"><button data-f="0" class="on"><span class="ce">📷</span><span class="ct">Cru</span></button><button data-f="1"><span class="ce">💥</span><span class="ct">Quadrinho</span></button></div>
+  </div>
+
+  <div class="bar hidden" id="cenaCtl">
+    <span class="seg-label">Cenário</span>
+    <div class="seg" id="segCena"><button data-c="praia" class="on"><span class="ce">🏖️</span><span class="ct">Praia</span></button><button data-c="studio"><span class="ce">🎬</span><span class="ct">Estúdio</span></button><button data-c="espaco"><span class="ce">🚀</span><span class="ct">Espaço</span></button><button data-c="neon"><span class="ce">🌆</span><span class="ct">Neon</span></button><button data-c="floresta"><span class="ce">🌲</span><span class="ct">Floresta</span></button><button data-c="cidade"><span class="ce">🌃</span><span class="ct">Cidade</span></button><button data-c="deserto"><span class="ce">🏜️</span><span class="ct">Deserto</span></button><button data-c="mar"><span class="ce">🌊</span><span class="ct">Mar</span></button><button data-c="festa"><span class="ce">🎉</span><span class="ct">Festa</span></button></div>
+  </div>
+
+  <div class="status" id="status">escolha seu papel acima.</div>
+  <div class="note"><span class="perf" id="perf" style="font-variant-numeric:tabular-nums"></span></div>
+  <div class="note">WebRTC de mídia às vezes não roda em navegador de automação — teste no seu Chrome/Safari de verdade. <a href="index.html" style="color:var(--teal-deep);font-weight:800">voltar ao início</a>.</div>
+</div>
+
+<button id="devBtn" title="painel dev (tecla d)">⚙</button>
+<div class="dev hidden" id="dev">
+  <div class="dev-head"><span>painel dev · log da conexão</span><button id="devClose" title="fechar">✕</button></div>
+  <pre class="log" id="log">log da conexão aparece aqui…</pre>
+</div>
+
+<script src="chrome.js"></script>
+<script type="module" src="duo.js"></script>
+</body>
+</html>

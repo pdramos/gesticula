@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe7da">
+<title>GESTICULA! — jogar no mesmo PC</title>
+<meta name="description" content="Jogo de mímica com a sua câmera, em duas janelas no mesmo computador — um atua, o outro adivinha, e um juiz decide sozinho.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<link rel="preload" href="fontes/Baloo2.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fontes/Nunito.woff" as="font" type="font/woff" crossorigin>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icones/apple-touch-180.png">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<a href="#rolePick" class="skip">pular pro jogo</a>
+<div class="app">
+
+  <header class="brand">
+    <div class="brand-mark">🎭</div>
+    <div>
+      <h1>GESTICULA<span class="bang">!</span> <span class="pill" style="background:var(--amarelo);color:#5a3d05">local</span></h1>
+      <div class="brand-sub">duas janelas no mesmo computador — um atua, o outro adivinha</div>
+    </div>
+  </header>
+
+  <!-- escolha de papel -->
+  <div class="roles" id="rolePick">
+    <button class="role mimico" id="btnMimico">
+      <span class="ico">🎭</span>
+      <span class="rt">Sou o mímico</span>
+      <span class="rd">eu atuo com a câmera</span>
+    </button>
+    <button class="role adiv" id="btnAdiv">
+      <span class="ico">🔍</span>
+      <span class="rt">Sou o adivinhador</span>
+      <span class="rd">eu vejo e digito o palpite</span>
+    </button>
+  </div>
+
+  <!-- barra do jogo -->
+  <div class="gamebar hidden" id="gamebar">
+    <span class="placar"><span class="tro">🏆</span><span class="num" id="placar">0</span></span>
+    <span class="word hidden" id="mimicoWord">
+      <span class="lab">sua palavra</span><span class="txt" id="palavra">—</span><span class="catm" id="catM"></span>
+    </span>
+    <span class="cathint hidden" id="adivHint">categoria <span class="c" id="catA">—</span></span>
+  </div>
+
+  <!-- palco -->
+  <div class="stage">
+    <div class="scene praia" id="scene"></div>
+    <canvas id="out"></canvas>
+    <video id="vid" playsinline muted></video>
+    <video id="rvid" playsinline muted autoplay></video>
+    <div class="ao-vivo hidden" id="aoVivo"><span class="rd"></span>ao vivo</div>
+    <button class="stage-full" id="btnFull" title="tela cheia" aria-label="tela cheia">⛶</button>
+    <div class="vazio" id="vazio">
+      <span class="em">🎭</span>
+      <span class="vt">o palco está te esperando</span>
+      <span class="vs">escolha seu papel pra começar</span>
+    </div>
+  </div>
+
+  <!-- controles do MÍMICO -->
+  <div class="bar hidden" id="mimicoCtl">
+    <button id="btnCam" class="btn primary">📷 Câmera</button>
+    <button id="btnTest" class="btn">🧪 Teste</button>
+    <div class="seg" id="segFiltro"><button data-f="0" class="on"><span class="ce">📷</span><span class="ct">Cru</span></button><button data-f="1"><span class="ce">💥</span><span class="ct">Quadrinho</span></button></div>
+    <button id="btnPula" class="btn ghost">⤼ Passar palavra</button>
+  </div>
+
+  <!-- controles do ADIVINHADOR -->
+  <div class="bar guess hidden" id="adivCtl">
+    <input type="text" id="palpite" placeholder="digite seu palpite e Enter…" autocomplete="off" enterkeyhint="send" aria-label="seu palpite">
+    <span class="feedback" id="feedback" aria-live="polite"></span>
+  </div>
+  <div class="bar hidden" id="cenaCtl">
+    <span class="seg-label">Cenário</span>
+    <div class="seg" id="segCena"><button data-c="praia" class="on"><span class="ce">🏖️</span><span class="ct">Praia</span></button><button data-c="studio"><span class="ce">🎬</span><span class="ct">Estúdio</span></button><button data-c="espaco"><span class="ce">🚀</span><span class="ct">Espaço</span></button><button data-c="neon"><span class="ce">🌆</span><span class="ct">Neon</span></button><button data-c="floresta"><span class="ce">🌲</span><span class="ct">Floresta</span></button><button data-c="cidade"><span class="ce">🌃</span><span class="ct">Cidade</span></button><button data-c="deserto"><span class="ce">🏜️</span><span class="ct">Deserto</span></button><button data-c="mar"><span class="ce">🌊</span><span class="ct">Mar</span></button><button data-c="festa"><span class="ce">🎉</span><span class="ct">Festa</span></button></div>
+  </div>
+
+  <div class="status" id="status">escolha seu papel.</div>
+
+  <div class="note">Testando sozinho: o mímico usa 🧪 Teste (a câmera congela se a janela dele for pro fundo). Com 2 pessoas, cada uma deixa a sua janela na frente. Pra jogar entre aparelhos diferentes, use a <a href="jogonet.html" style="color:var(--teal-deep);font-weight:800">versão online</a>.</div>
+</div>
+
+<!-- som -->
+<button id="muteBtn" class="mute" title="som ligado/desligado" aria-label="som">🔊</button>
+
+<!-- painel "como jogar" -->
+<button id="helpBtn" class="fab" title="como jogar" aria-label="como jogar">?</button>
+<div class="ajuda hidden" id="ajuda">
+  <div class="ajuda-card plate">
+    <button class="ajuda-x" id="ajudaX" aria-label="fechar">✕</button>
+    <h2>🎭 Como jogar</h2>
+    <ol class="passos">
+      <li><span class="pn">1</span><span>Abra esta página em <b>duas janelas</b> no mesmo PC (ou use a <a href="jogonet.html" style="color:var(--teal-deep);font-weight:800">versão online</a> pra jogar entre aparelhos).</span></li>
+      <li><span class="pn">2</span><span>Numa janela seja o <b>mímico</b> (câmera + atua), na outra o <b>adivinhador</b> (digita os palpites).</span></li>
+      <li><span class="pn">3</span><span>O <b>juiz decide sozinho</b>: acertou, o placar sobe e vem palavra nova. Sem falar — só mímica!</span></li>
+    </ol>
+    <button class="btn primary" id="ajudaOk">Bora jogar!</button>
+    <div class="atalhos">atalhos: <b>F</b> tela cheia · <b>M</b> som · <b>C</b> cenário · <b>A</b> menos animação · <b>?</b> ajuda · <b>D</b> dev</div>
+  </div>
+</div>
+
+<!-- painel dev (diagnóstico escondido; abre no ⚙, tecla "d" ou ?dev=1) -->
+<button id="devBtn" title="painel dev (tecla d)" aria-label="painel dev">⚙</button>
+<div class="dev hidden" id="dev">
+  <div class="dev-head"><span>painel dev · diagnóstico</span><button id="devClose" title="fechar">✕</button></div>
+  <div class="devhist" id="histWords"></div>
+  <pre class="log" id="log">log…</pre>
+</div>
+
+<script src="chrome.js"></script>
+<script type="module" src="jogo.js"></script>
+</body>
+</html>

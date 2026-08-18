@@ -1,0 +1,21 @@
+{
+  "name": "gesticula-web-spike",
+  "private": true,
+  "type": "module",
+  "description": "Spike web do GESTICULA (recorte no navegador). 'type:module' faz o Node tratar os .js como ESM (mesmos módulos que o navegador importa).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node regressao.js",
+    "test:juiz": "node juiz_test.js",
+    "test:placar": "node placar_test.js",
+    "test:comp": "node competitivo_test.js",
+    "test:familiar": "node familiar_test.js",
+    "test:festa": "node festa_test.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.5.0"
+  }
+}

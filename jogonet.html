@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe7da">
+<title>GESTICULA! — jogar pela internet</title>
+<!-- ESTE é o texto que o WhatsApp mostra quando alguém manda o convite — o instante em que quatro
+     pessoas decidem se clicam. Ele descrevia o modo de 2 pessoas, que saiu do menu: prometia
+     "um atua, o outro adivinha", sem falar de microfone nem de que todo mundo vai atuar na câmera.
+     Prometia a versão CONFORTÁVEL do jogo. Quem entra achando isso sai na hora — e quem sai na
+     hora estraga a partida dos outros. O custo de entrada tem que estar na promessa. -->
+<meta name="description" content="Mímica pela câmera com amigos e família: um atua, a sala grita o palpite em voz alta, e quem acerta atua a seguir. Precisa de câmera e microfone. Sala fechada — só entra quem receber o convite.">
+<meta property="og:title" content="GESTICULA! — vem jogar mímica com a gente">
+<meta property="og:description" content="Um atua, a sala grita o palpite, e quem acerta atua a seguir. Precisa de câmera e microfone. Só entra quem tem o convite.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GESTICULA!">
+<meta property="og:url" content="https://gesticula.onrender.com/jogonet.html">
+<meta property="og:image" content="https://gesticula.onrender.com/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GESTICULA! — mímica com a sua câmera">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GESTICULA! — jogar pela internet">
+<meta name="twitter:description" content="Mímica com a sua câmera: um atua, o outro adivinha.">
+<meta name="twitter:image" content="https://gesticula.onrender.com/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<link rel="preload" href="fontes/Baloo2.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fontes/Nunito.woff" as="font" type="font/woff" crossorigin>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icones/apple-touch-180.png">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<a href="#rolePick" class="skip">pular pro jogo</a>
+<div class="floaties" aria-hidden="true"><span>🎭</span><span>✨</span><span>💬</span><span>👏</span><span>🎭</span><span>🙌</span><span>🎬</span><span>🎤</span><span>🎭</span><span>💬</span><span>🎪</span><span>🎭</span><span>👏</span><span>🎵</span><span>🎭</span><span>🙌</span></div>
+<div class="app">
+
+  <header class="brand">
+    <div class="brand-mark">🎭</div>
+    <div>
+      <h1><span class="wordmark viva" role="img" aria-label="GESTICULA!"><span class="l" style="--i:0;--rot:-6deg;font-size:1.14em">G</span><span class="l" style="--i:1;--rot:4deg;font-size:.92em">E</span><span class="l" style="--i:2;--rot:-3deg;font-size:1.05em">S</span><span class="l" style="--i:3;--rot:5deg;font-size:.88em">T</span><span class="l" style="--i:4;--rot:-2deg;font-size:1em">I</span><span class="l" style="--i:5;--rot:3deg;font-size:.95em">C</span><span class="l" style="--i:6;--rot:-5deg;font-size:1.1em">U</span><span class="l" style="--i:7;--rot:2deg;font-size:.9em">L</span><span class="l" style="--i:8;--rot:-4deg;font-size:1.12em">A</span><span class="l bang" style="--i:9;--rot:9deg;font-size:1.34em">!</span></span> <span class="pill">online</span></h1>
+      <div class="brand-sub">um atua, a sala grita o palpite, e quem acerta atua a seguir</div>
+    </div>
+  </header>
+
+  <!-- G1: MENU — criar ou entrar numa sala (primeira tela; ?g=1 e rodízio pulam direto) -->
+  <!-- UM MODO SÓ, por decisão do dono: o jogo é pra jogar com amigos e família, e mostrar a câmera
+       pra desconhecido é coisa que ele não quer oferecer. Na prática a sala SEMPRE foi por código —
+       nunca houve lista pública nem pareamento aleatório —, então o que muda aqui é a promessa da
+       tela, não a mecânica: uma porta só, e ela diz em voz alta pra quem é.
+       O motor do competitivo continua no código (competitivo.js, 39 asserções) e o do 2P clássico
+       também. Apagar aquilo é irreversível e não foi pedido; sumir do menu basta. -->
+  <div class="lobby hidden" id="lobby">
+    <div class="lobby-q">Chame quem você conhece</div>
+    <div class="lobby-sub">A sala é fechada: só entra quem receber o seu convite. Ninguém cai aqui por acaso.</div>
+
+    <!-- QUEM É VOCÊ — avatar e nome, antes de criar ou entrar. Ficam aqui porque são do JOGADOR e
+         valem pra qualquer sala; e porque quem entra num convite já chega com nome, em vez de
+         aparecer como "sem nome" e correr pra digitar com a partida montando.
+         O IDIOMA não está aqui de propósito: o baralho de palavras é UM por sala e viaja do
+         anfitrião (cfg do "start"), igual ao baralho de dificuldade. Escolha de convidado ou não
+         faria nada ou dessincronizaria as palavras — então ele mora nas opções da partida. -->
+    <div class="eu-card">
+      <button type="button" class="eu-av" id="euAv" aria-label="trocar meu avatar" aria-expanded="false">
+        <span class="eu-av-em" id="euAvEm">🦊</span>
+        <span class="eu-av-lapis" aria-hidden="true">✏️</span>
+      </button>
+      <div class="eu-campos">
+        <div class="eu-linha">
+          <label class="eu-l" for="festaNick">nome</label>
+          <input type="text" id="festaNick" maxlength="16" spellcheck="false" autocomplete="off"
+                 placeholder="como te chamam?" aria-label="seu nome">
+        </div>
+      </div>
+    </div>
+    <div class="eu-grade hidden" id="euGrade" role="listbox" aria-label="escolha seu avatar"></div>
+
+    <div class="lobby-opts">
+      <button class="role mimico" id="btnCriar">
+        <span class="ico">🎭</span>
+        <span class="rt">Criar uma sala</span>
+        <span class="rd">você abre a sala e manda o convite pra galera — o palpite é falado, e quem acerta mimica a seguir</span>
+      </button>
+      <button class="role adiv" id="btnEntrar">
+        <span class="ico">🔑</span>
+        <span class="rt">Entrar numa sala</span>
+        <span class="rd">recebeu um código de alguém? entra por aqui</span>
+      </button>
+    </div>
+    <form class="joinform hidden" id="joinForm" autocomplete="off">
+      <input type="text" id="codeIn" inputmode="text" autocapitalize="characters" spellcheck="false"
+             maxlength="24" placeholder="CÓDIGO DA SALA" aria-label="código da sala do amigo">
+      <button type="submit" class="btn primary" id="btnJoinGo">Entrar →</button>
+    </form>
+    <div class="joinerr hidden" id="joinErr" role="alert"></div>
+  </div>
+
+  <!-- sala + convite (aparece pro host depois de "Criar sala") -->
+  <div class="plate tint-teal hidden" id="salaSet">
+    <div class="room">
+      <span class="rlabel">Sala</span>
+      <input type="text" id="sala" maxlength="24" spellcheck="false" autocomplete="off" aria-label="código da sala">
+    </div>
+    <!-- convite do MÍMICO: QR grande + ação principal (o adivinhador não vê isto) -->
+    <div class="invite hidden" id="invite">
+      <canvas id="qr" aria-label="QR code do convite pra sala"></canvas>
+      <div class="invite-cap">
+        <div class="inv-head">🔗 Chame um amigo pra adivinhar</div>
+        <div class="inv-how">ele lê este QR e <b>entra na sua sala</b> — ou mande o link:</div>
+        <button id="btnCopiar" class="btn action">📋 Copiar convite</button>
+        <button id="btnCopiaCod" class="btn ghost">🔢 Copiar só o código</button>
+        <div class="inv-foot">vocês jogam juntos na <b>mesma sala</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FESTA (Fase 2): lobby da festa — host + convidados, até 16. Só no modo festa (#btnFesta / link ?f=1). -->
+  <div class="plate tint-teal hidden" id="festaLobby">
+    <div class="festa-head">🎉 <b>Festa</b> — <span id="festaCount">1</span>/16 na sala</div>
+    <div class="room">
+      <span class="rlabel">Sala</span>
+      <input type="text" id="festaSalaIn" maxlength="24" spellcheck="false" autocomplete="off" aria-label="código da festa" readonly>
+    </div>
+    <!-- o apelido subiu pro cartão "quem é você" da primeira tela: um campo só, preenchido antes de
+         entrar na sala. Aqui embaixo o roster já mostra o nome e o avatar de cada um. -->
+    <!-- BATE-PAPO POR VOZ: fica no lobby de propósito, ANTES de começar, pra dar tempo de testar
+         o microfone. O medidor enche quando a pessoa fala — é o único jeito de ela saber que o
+         microfone certo foi pego, sem precisar de outra pessoa do outro lado. -->
+    <div class="vozcard" id="vozCard">
+      <!-- CÂMERA PEDIDA AQUI, UMA VEZ SÓ. O navegador só pergunta na primeira vez por site: se a
+           pessoa autoriza no lobby, na vez dela a câmera já abre sozinha. Medido na tela do jogo:
+           o botão de câmera fica em y=768 numa tela de 844 — a maior parte do "demora pra ligar"
+           é gente procurando o botão e procurando o "Permitir", não a câmera abrindo. -->
+      <button type="button" id="camPrepBtn" class="voz-liga">📷 Preparar a câmera</button>
+      <video id="camPrepPrev" class="cam-prev hidden" autoplay playsinline muted aria-label="prévia da sua câmera"></video>
+      <div class="voz-dica" id="camPrepDica">autorize agora e na sua vez você já entra no palco — sem procurar botão</div>
+      <!-- 📱 usar o celular como câmera é uma saída de PC sem webcam, e o lugar dela é aqui: quem
+           descobre isso no meio da própria vez já perdeu o turno montando a ligação. Na partida ela
+           continua existindo, mas como ícone na fileira de cima — não no meio da tela. -->
+      <button type="button" id="btnCelLobby" class="voz-liga">📱 Usar o celular como câmera</button>
+      <div class="voz-dica" id="celDica">é pra quem está no PC e não tem webcam: aparece um código, você aponta a câmera do celular pra ele, e o celular vira a sua webcam. O jogo continua nesta tela — o celular só manda a imagem.</div>
+      <button type="button" id="vozBtn" class="voz-liga" aria-pressed="false">🎙️ Ativar bate-papo por voz</button>
+      <div class="voz-medidor hidden" id="vozMedidor" aria-hidden="true"><i id="vozNivel"></i></div>
+      <div class="voz-dica" id="vozDica">todo mundo da sala se ouve — dá pra combinar e testar o microfone antes de começar</div>
+    </div>
+    <ul class="festa-roster" id="festaRoster" aria-live="polite"></ul>
+    <!-- ⚙️ CONFIGURAÇÕES DA PARTIDA (só o anfitrião vê): valem pra sala inteira, viajam no "start" -->
+    <details class="cfg hidden" id="festaCfg">
+      <summary>⚙️ Configurações da partida</summary>
+      <div class="cfg-grid">
+        <label class="cfg-l" for="cfgVoltas">Rodadas
+          <select id="cfgVoltas">
+            <option value="1">1 — cada um atua 1×</option>
+            <option value="2">2 — cada um atua 2×</option>
+            <option value="3">3 — cada um atua 3×</option>
+          </select>
+        </label>
+        <label class="cfg-l" for="cfgTempo">Tempo por turno
+          <select id="cfgTempo">
+            <option value="45">45s — corrido</option>
+            <option value="60" selected>60s — padrão</option>
+            <option value="90">90s — tranquilo</option>
+          </select>
+        </label>
+        <!-- IDIOMA das palavras. Fica aqui, e não na tela de "quem é você", porque o banco é UM
+             por sala e viaja no cfg do "start" junto com o baralho — se cada um escolhesse o seu,
+             o mímico receberia palavra de um idioma e a sala tentaria adivinhar em outro. -->
+        <label class="cfg-l" for="cfgIdioma">Idioma das palavras
+          <select id="cfgIdioma">
+            <option value="pt">Português</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="cfg-l" for="cfgBaralho">Palavras
+          <select id="cfgBaralho">
+            <option value="tudo">🎲 Tudo</option>
+            <optgroup label="Dificuldade">
+              <option value="dif:F">🧒 Fácil (crianças)</option>
+              <option value="dif:M">🎯 Médio</option>
+              <option value="dif:D">🔥 Difícil</option>
+            </optgroup>
+            <optgroup label="Tema">
+              <option value="cat:Animal">🐒 Animais</option>
+              <option value="cat:Ação">🏃 Ações</option>
+              <option value="cat:Profissão">👷 Profissões</option>
+              <option value="cat:Comida">🍕 Comidas</option>
+              <option value="cat:Esporte">⚽ Esportes</option>
+              <option value="cat:Personagem">🎭 Personagens</option>
+              <option value="cat:Objeto">📦 Objetos</option>
+            </optgroup>
+          </select>
+        </label>
+        <label class="cfg-l" for="cfgPontos">Pontuação
+          <select id="cfgPontos">
+            <option value="corrida">🏆 Corrida — 1º ganha mais (5, 4, 3…)</option>
+            <option value="flat">🎉 Cada acerto vale +1</option>
+          </select>
+        </label>
+        <!-- FAMILIAR: a pontuação é fixa (+1 pra quem acerta, +1 pro mímico), então o que sobra
+             pra escolher é ATÉ QUANTO se joga. "Rodadas" e "Pontuação" não fazem sentido aqui e
+             ficam escondidas: o rodízio não é fixo — quem acerta é que mimica a seguir. -->
+        <label class="cfg-l hidden" id="cfgAlvoL" for="cfgAlvo">Vence quem chegar a
+          <select id="cfgAlvo">
+            <option value="3">3 pontos — rapidinho</option>
+            <option value="5" selected>5 pontos — padrão</option>
+            <option value="8">8 pontos — partida longa</option>
+          </select>
+        </label>
+      </div>
+      <div class="cfg-dica" id="cfgDica">com 2 pessoas e 1 rodada a partida acaba em 2 turnos — aumente as rodadas pra jogar mais.</div>
+    </details>
+    <!-- O QR é do ANFITRIÃO (é ele que tem a tela parada na mesa pra alguém apontar a câmera). -->
+    <div class="invite hidden" id="festaInvite">
+      <canvas id="festaQr" aria-label="QR code do convite da sala"></canvas>
+      <div class="invite-cap">
+        <div class="inv-head">🔗 Chame a galera</div>
+        <div class="inv-how">quem estiver perto lê este QR e <b>entra na sala</b> — ou manda o link:</div>
+      </div>
+    </div>
+    <!-- O BOTÃO DE CONVIDAR é de TODOS, e por isso saiu de dentro do bloco acima: numa família,
+         quem lembra do primo é quase sempre o convidado, não quem abriu a sala. Antes o convite
+         morria na primeira pessoa. -->
+    <button id="festaCopiar" class="btn action">📨 Chamar mais gente</button>
+    <button id="festaComecar" class="btn primary hidden" disabled>▶️ Começar a festa</button>
+    <div class="festa-wait hidden" id="festaWait">esperando o anfitrião começar… 🎭</div>
+  </div>
+
+  <!-- G7: card de "sala cheia / servidor lotado" com saída (criar sala nova) -->
+  <div class="cam-ajuda hidden" id="salaCheiaCard">
+    <span class="ca-mask" aria-hidden="true">🚪</span>
+    <div class="ca-body">
+      <div class="ca-head" id="salaCheiaHead">essa sala já está cheia</div>
+      <div class="ca-txt" id="salaCheiaTxt">crie a sua própria sala e mande o convite pro amigo.</div>
+      <button id="btnEntrarClassico" class="btn hidden">🤝 Entrar como adivinhador (clássico)</button>   <!-- UX-16: saída da armadilha "amigo criou sala clássica + eu entrei por código" -->
+      <button id="btnSalaNova" class="btn primary">🎬 Criar uma sala nova</button>
+    </div>
+  </div>
+
+  <!-- escolha de papel (legada; a entrada agora é pelo menu #lobby / atalho ?g=1) -->
+  <div class="roles hidden" id="rolePick">
+    <button class="role mimico" id="btnMimico">
+      <span class="ico">🎭</span>
+      <span class="rt">Sou o mímico</span>
+      <span class="rd">eu atuo com a câmera</span>
+    </button>
+    <button class="role adiv" id="btnAdiv">
+      <span class="ico">🔍</span>
+      <span class="rt">Sou o adivinhador</span>
+      <span class="rd">eu vejo e digito o palpite</span>
+    </button>
+  </div>
+
+  <!-- LAYOUT v2 (inspirado no Gartic, medido no celular): o palco vem PRIMEIRO.
+       Antes, gamebar + termômetro + tabela de pontos vinham antes dele e o empurravam para baixo:
+       numa tela de 844px o palco sobrava com 33% e a tabela do adivinhador ia parar em y=-89 (fora
+       da tela). O palco não ficou maior — ele é 16/9 e ocupa a largura toda; o que mudou é que nada
+       mais o empurra. Tudo que era barra solta agora tem lugar FIXO: relógio vira faixa fina, os
+       jogadores viram coluna permanente, e o que acontece na partida vira mural. -->
+
+  <!-- palco (a "TV" do recorte) -->
+  <div class="stage">
+    <div class="scene praia" id="scene"></div>
+    <canvas id="out"></canvas>
+    <canvas id="outr" class="hidden"></canvas>   <!-- COMPETITIVO: quadros recebidos do mímico (2D); #out fica pro render WebGL de quem está mimicando -->
+    <video id="vid" playsinline muted></video>
+    <video id="rvid" playsinline muted autoplay></video>
+    <div class="ao-vivo hidden" id="aoVivo"><span class="rd"></span>ao vivo</div>
+    <button class="stage-full" id="btnFull" title="tela cheia" aria-label="tela cheia">⛶</button>
+    <div class="vazio" id="vazio">
+      <span class="em">🎭</span>
+      <span class="vt">o palco está te esperando</span>
+      <span class="vs">toque em 📷 Câmera pra começar — ou chame um amigo pelo convite</span>
+    </div>
+    <!-- B7: tela de carregamento com marca (mascote + frase rotativa) enquanto o detector/câmera sobem -->
+    <div class="carregando hidden" id="carregando" aria-live="polite">
+      <span class="cr-mask" aria-hidden="true">🎭</span>
+      <span class="cr-frase" id="crFrase">aquecendo as máscaras…</span>
+      <span class="cr-barra" aria-hidden="true"><i></i></span>
+    </div>
+    <!-- G3: zoeira — palpite errado do adivinhador aparece aqui, na tela do mímico (balão de quadrinho) -->
+    <div class="zoeira hidden" id="zoeira" aria-hidden="true"><span class="zt" id="zoeiraTxt"></span></div>
+    <!-- G6: freeze-frame — no acerto, congela o quadro do #out ~1s (a "foto" da pose). SÓ EXIBE, nunca salva/manda. -->
+    <canvas class="acfreeze hidden" id="acFreeze" aria-hidden="true"></canvas>
+    <!-- H1: reações-relâmpago do adivinhador estouram flutuando aqui, na tela do mímico -->
+    <div class="reac-float" id="reacFloat" aria-hidden="true"></div>
+    <!-- LAYOUT v2: quem bloqueou o vídeo desta pessoa vê a tampa, não a câmera dela. -->
+    <div class="stage-tampa hidden" id="stageTampa"><span class="st-em">🙈</span><span class="st-t">vídeo escondido a seu pedido</span><button type="button" id="btnDesbloq" class="btn ghost">mostrar de novo</button></div>
+  </div>
+
+  <!-- LAYOUT v2: relógio como FAIXA que esvazia (o Gartic faz assim). O anel de 58x58 dentro de uma
+       barra de 157px de altura dizia a mesma coisa gastando 12x mais tela. O número continua no
+       #tval lá embaixo pra quem quiser ler exato — e porque os testes leem ele. -->
+  <div class="tempo-barra hidden" id="tempoBarra" aria-hidden="true"><i id="tempoFill"></i></div>
+
+  <!-- barra do jogo — agora SÓ o que muda a jogada: palavra do mímico, categoria, rodada, relógio -->
+  <div class="gamebar hidden" id="gamebar">
+    <span class="placar"><span class="tro">🏆</span><span class="num" id="placar">0</span></span>
+    <span class="peers"><span class="dot"></span><b id="peers">1</b>&nbsp;na sala</span>
+    <span class="sinal hidden" id="sinal" title="qualidade da conexão" aria-label="qualidade da conexão"></span>
+    <span class="tempo hidden" id="tempo" role="timer" aria-live="off" aria-label="tempo restante da rodada"><b id="tval">75</b></span>
+    <span class="rodpill hidden" id="rodPill">rodada <b id="rodN">1</b>/3</span>
+    <span class="word hidden" id="mimicoWord">
+      <span class="lab">sua palavra</span><span class="txt" id="palavra">—</span><span class="catm" id="catM"></span>
+    </span>
+    <span class="cathint hidden" id="adivHint">categoria <span class="c" id="catA">—</span></span>
+  </div>
+
+  <!-- LAYOUT v2: fileira de utilitários. No Gartic os quatro botões amarelos ficam agrupados e fora
+       do caminho; aqui vale o mesmo. Só um microfone aparece por vez: 🎤 (transcrever palpite) é do
+       competitivo, 🎙️ (bate-papo) é do familiar — nunca os dois juntos. -->
+  <div class="util-bar hidden" id="utilBar" role="group" aria-label="controles da partida">
+    <button type="button" id="btnCel" class="util hidden" aria-label="usar o celular como câmera" title="sem webcam? usa a câmera do celular">📱</button>
+    <button type="button" id="btnBloq" class="util hidden" aria-label="esconder e silenciar esta pessoa" title="esconder e silenciar esta pessoa">🙈</button>
+    <button type="button" id="btnPapo" class="util hidden" aria-pressed="false" aria-label="falar (microfone ao vivo)" title="falar com a voz (microfone ao vivo)">🔊</button>
+    <button type="button" id="btnVoz" class="util hidden" aria-pressed="false" aria-label="adivinhar falando" title="adivinhar falando (o navegador transcreve sua voz)">🎤</button>
+    <button type="button" id="vozJogo" class="util hidden" aria-pressed="false" aria-label="bate-papo por voz da sala" title="bate-papo por voz — todo mundo se ouve">🎙️</button>
+    <button type="button" id="btnComoJogar" class="util hidden" aria-label="como jogar" title="como jogar">ⓘ</button>
+  </div>
+
+  <!-- LAYOUT v2: o painel de duas colunas do Gartic — jogadores fixos à esquerda, o que acontece à
+       direita. Nem o painel nem as colunas têm fundo ou padding próprios: quando os filhos estão
+       escondidos, tudo colapsa pra altura zero sozinho, sem JS pra sincronizar. -->
+  <div class="painel" id="painel">
+    <div class="pn-esq">
+      <div class="comp-score hidden" id="compScore" aria-live="polite" aria-label="tabela de pontos"></div>
+    </div>
+    <div class="pn-dir">
+      <!-- H3: termômetro quente/frio — esquenta conforme os palpites errados chegam perto (nos 2 lados) -->
+      <div class="termo hidden" id="termo" role="status" aria-live="polite">
+        <span class="termo-emoji" id="termoEmoji" aria-hidden="true">🥶</span>
+        <span class="termo-bar" aria-hidden="true"><i id="termoFill"></i></span>
+        <span class="termo-lab" id="termoLab">frio</span>
+      </div>
+      <!-- LAYOUT v2: o mural. NÃO é o chat do Gartic: no competitivo o palpite de um jogador só chega
+           ao mímico (jogonet.js: ev "palpite"), então aqui entra o que JÁ chega em todo mundo — de
+           quem é a vez, quem acertou, qual era a palavra — mais os SEUS próprios palpites e a resposta
+           do mímico a eles. Transmitir palpite alheio seria mudança de regra (vira dica), não de layout. -->
+      <div class="eventos hidden" id="eventos" role="log" aria-live="polite" aria-label="o que está acontecendo"></div>
+
+      <!-- controles do MÍMICO — dentro da coluna, porque a câmera dele estava em y=768 de 844.
+           Saíram daqui, por decisão do dono: 🧪 Teste (ferramenta de desenvolvimento, não de jogo)
+           e o par Cru/Quadrinho (o recorte cru passa a ser sempre — era o padrão de qualquer forma,
+           data-f="0" já vinha com a classe "on"). 📱 Celular foi pro lobby e pra fileira de cima. -->
+      <div class="bar hidden" id="mimicoCtl">
+    <button id="btnCam" class="btn primary">📷 Câmera</button>
+    <label class="baralho-pick" title="baralho de palavras"><span class="bl" aria-hidden="true">🎴</span>
+      <select id="baralho" aria-label="baralho de palavras">
+        <option value="tudo">🎲 Tudo</option>
+        <optgroup label="Dificuldade">
+          <option value="dif:F">🧒 Fácil (crianças)</option>
+          <option value="dif:M">🎯 Médio</option>
+          <option value="dif:D">🔥 Difícil (revanche)</option>
+        </optgroup>
+        <optgroup label="Tema">
+          <option value="cat:Animal">🐒 Animais</option>
+          <option value="cat:Ação">🏃 Ações</option>
+          <option value="cat:Profissão">👷 Profissões</option>
+          <option value="cat:Comida">🍕 Comidas</option>
+          <option value="cat:Esporte">⚽ Esportes</option>
+          <option value="cat:Personagem">🎭 Personagens</option>
+          <option value="cat:Objeto">📦 Objetos</option>
+        </optgroup>
+      </select>
+    </label>
+    <button id="btnPula" class="btn ghost">⤼ Passar palavra</button>
+  </div>
+  <!-- FAMILIAR: o mímico ouviu quem acertou, então é ELE quem aponta. Um botão por jogador, grande
+       o suficiente pra acertar de primeira no celular enquanto ainda se está atuando. -->
+  <div class="quem-acertou hidden" id="quemAcertou">
+    <div class="qa-tit">quem acertou?</div>
+    <div class="qa-lista" id="qaLista"></div>
+  </div>
+
+      <!-- controles do ADIVINHADOR — o campo sozinho, largura toda, no pé da coluna (como o
+           "Responda aqui..." do Gartic). Os microfones saíram daqui pra fileira de utilitários:
+           não cabiam na mesma linha numa coluna de ~234px. -->
+      <div class="bar guess hidden" id="adivCtl">
+        <input type="text" id="palpite" placeholder="digite seu palpite e Enter…" autocomplete="off" enterkeyhint="send" aria-label="seu palpite">
+        <span class="feedback" id="feedback" aria-live="polite"></span>
+      </div>
+      <!-- H1: reações-relâmpago — o adivinhador manda emoji que estoura na tela do mímico -->
+      <div class="reacoes hidden" id="reacoes" role="group" aria-label="mandar uma reação pro mímico">
+        <button type="button" class="reac" data-e="😂">😂</button>
+        <button type="button" class="reac" data-e="🔥">🔥</button>
+        <button type="button" class="reac" data-e="👏">👏</button>
+        <button type="button" class="reac" data-e="😱">😱</button>
+        <button type="button" class="reac" data-e="🎉">🎉</button>
+      </div>
+    </div><!-- /pn-dir -->
+  </div><!-- /painel -->
+
+  <div class="note-cam hidden" id="privCam">🔒 só a sua sala vê — e <b>nada é gravado</b>.</div>
+  <div class="cam-ajuda hidden" id="camAjuda">
+    <span class="ca-mask" aria-hidden="true">🎭</span>
+    <div class="ca-body">
+      <div class="ca-head">opa! a câmera tá fechada</div>
+      <div class="ca-txt">sem ela o mímico não sobe no palco. pra liberar rapidinho:</div>
+      <div class="ca-txt">• <b>iPhone:</b> toca no <b>“ᴀA”</b> na barra → Config. do site → Câmera → Permitir</div>
+      <div class="ca-txt">• <b>Android:</b> toca no <b>cadeado 🔒</b> na barra → Permissões → Câmera → Permitir</div>
+      <button id="btnCamRetry" class="btn primary">📷 tentar de novo</button>
+    </div>
+  </div>
+
+  <!-- câmera do celular no PC: QR pro celular abrir o cam.html e virar a webcam -->
+  <div class="cam-ajuda hidden" id="celCard">
+    <span class="ca-mask" aria-hidden="true">📱</span>
+    <div class="ca-body">
+      <div class="ca-head">usa a câmera do celular</div>
+      <div class="ca-txt">aponta a câmera do celular pro código abaixo (ou abre <b id="celUrl"></b> lá) — ele vira a sua webcam aqui.</div>
+      <canvas id="celQr" aria-label="QR code pra conectar a câmera do celular"></canvas>
+      <div class="ca-txt">sem escanear? digita lá o código: <b id="celCode" style="letter-spacing:.06em"></b></div>   <!-- UX-11: o código COMPLETO (com token) — o código da sala sozinho nunca pareava -->
+      <div class="ca-txt" id="celSt" role="status" aria-live="polite">esperando o celular…</div>
+      <button id="btnCelFecha" class="btn">fechar</button>
+    </div>
+  </div>
+
+  <!-- K5: banco de palavras não carregou -> card gentil com o mascote + retry (não erro cru) -->
+  <div class="cam-ajuda hidden" id="palavraErro">
+    <span class="ca-mask" aria-hidden="true">🎭</span>
+    <div class="ca-body">
+      <div class="ca-head">ops! não consegui pegar as palavras</div>
+      <div class="ca-txt">o banco de palavras não carregou — quase sempre é a internet oscilando por um instante. respira, e tenta de novo.</div>
+      <button id="btnPalavraRetry" class="btn primary">🔁 tentar de novo</button>
+    </div>
+  </div>
+
+  <div class="bar hidden" id="cenaCtl">
+    <span class="seg-label">Cenário</span>
+    <div class="seg" id="segCena"><button data-c="nenhum"><span class="ce">🚫</span><span class="ct">Sem fundo</span></button><button data-c="praia" class="on"><span class="ce">🏖️</span><span class="ct">Praia</span></button><button data-c="studio"><span class="ce">🎬</span><span class="ct">Estúdio</span></button><button data-c="espaco"><span class="ce">🚀</span><span class="ct">Espaço</span></button><button data-c="neon"><span class="ce">🌆</span><span class="ct">Neon</span></button><button data-c="floresta"><span class="ce">🌲</span><span class="ct">Floresta</span></button><button data-c="cidade"><span class="ce">🌃</span><span class="ct">Cidade</span></button><button data-c="deserto"><span class="ce">🏜️</span><span class="ct">Deserto</span></button><button data-c="mar"><span class="ce">🌊</span><span class="ct">Mar</span></button><button data-c="festa"><span class="ce">🎉</span><span class="ct">Festa</span></button></div>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite">crie/entre numa sala e escolha seu papel.</div>
+
+  <!-- Esta frase dizia "ponto-a-ponto: nada é gravado nem salvo em nenhum servidor". A segunda metade
+       é verdade; a PRIMEIRA não é neste modo — a imagem do mímico sai da câmera, vira quadro JPEG e
+       passa pelo nosso servidor, que repassa pra sala (pipe.js). Ele não guarda nada, mas "não guarda"
+       não é a mesma coisa que "não passa por lá", e a diferença importa pra quem está decidindo se
+       liga a câmera. Corrigido junto com o modo único, porque prometer privacidade mais forte em
+       cima de uma frase falsa é pior do que não prometer nada. -->
+  <div class="privacy"><span class="lk">🔒</span><span>Sala fechada: só entra quem você convidar. A imagem passa pelo nosso servidor pra chegar em todo mundo — ele <b>repassa e não guarda nada</b>. Jogue com quem você conhece; se for de menor, é bom um responsável saber.</span></div>
+</div>
+
+<!-- som -->
+<button id="muteBtn" class="mute" title="som ligado/desligado" aria-label="som">🔊</button>
+
+<!-- painel "como jogar" -->
+<button id="helpBtn" class="fab" title="como jogar" aria-label="como jogar">?</button>
+<div class="ajuda hidden" id="ajuda">
+  <div class="ajuda-card plate">
+    <button class="ajuda-x" id="ajudaX" aria-label="fechar">✕</button>
+    <h2>🎭 Como jogar</h2>
+    <!-- E5: animação de 3 batidas do que fazer (mímico atua → adivinhador tenta → acerta). Respeita reduced-motion. -->
+    <svg class="cj-svg" viewBox="0 0 320 106" role="img" aria-label="Como funciona: o mímico atua com a câmera, o adivinhador digita palpites e, quando acerta, o placar sobe.">
+      <rect x="1.5" y="1.5" width="317" height="103" rx="16" fill="#fff6e9" stroke="#e7dcc4" stroke-width="2"/>
+      <g transform="translate(56 60)">
+        <ellipse cx="0" cy="34" rx="30" ry="7" fill="#2e3a4e" opacity=".10"/>
+        <rect x="-15" y="0" width="30" height="30" rx="13" fill="#2a7f7f"/>
+        <circle cx="0" cy="-16" r="13" fill="#f2c230"/>
+        <g class="cj-arm"><rect x="11" y="3" width="24" height="8" rx="4" fill="#2a7f7f"/></g>
+        <path class="cj-swish" d="M38 -4 q11 -7 8 -20" fill="none" stroke="#e2725b" stroke-width="3" stroke-linecap="round"/>
+        <text x="0" y="-34" font-size="15" text-anchor="middle">📷</text>
+      </g>
+      <path class="cj-arrow" d="M104 52 H176" fill="none" stroke="#b9ad97" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/>
+      <path d="M172 46 l9 6 -9 6" fill="none" stroke="#b9ad97" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(250 40)">
+        <rect x="-46" y="-24" width="92" height="44" rx="13" fill="#ffffff" stroke="#2a7f7f" stroke-width="2.5"/>
+        <path d="M-18 18 l0 13 13 -13 z" fill="#ffffff" stroke="#2a7f7f" stroke-width="2.5"/>
+        <text x="0" y="7" font-size="22" text-anchor="middle" class="cj-think" fill="#2e3a4e" font-family="'Baloo 2',sans-serif" font-weight="800">?</text>
+        <text x="0" y="8" font-size="22" text-anchor="middle" class="cj-got">✅</text>
+      </g>
+      <text x="250" y="97" font-size="13" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" fill="#8b93a3" class="cj-s0">placar 0</text>
+      <text x="250" y="97" font-size="13" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" fill="#2a7f7f" class="cj-s1">placar 1 🎉</text>
+    </svg>
+    <ol class="passos">
+      <li><span class="pn">1</span><span><b>Crie uma sala</b> e mande o convite — todo mundo entra no mesmo link.</span></li>
+      <li><span class="pn">2</span><span>Na sua vez você é o <b>mímico</b>: atua a palavra com a câmera (sem falar). Os outros <b>adivinham</b> digitando.</span></li>
+      <li><span class="pn">3</span><span>O <b>juiz decide sozinho</b>: acertou, o <b>placar sobe</b> e vem palavra nova. Só mímica — nada de falar!</span></li>
+      <li><span class="pn">4</span><span><b>Vai rodando</b>, cada um tem a sua vez. No <b>competitivo</b> (o padrão) quem acerta primeiro ganha mais; no <b>clássico</b> a dupla soma junto.</span></li>
+    </ol>
+    <button class="btn primary" id="ajudaOk">Bora jogar!</button>
+    <div class="atalhos">atalhos: <b>F</b> tela cheia · <b>M</b> som · <b>C</b> cenário · <b>A</b> menos animação · <b>?</b> ajuda · <b>D</b> dev</div>
+  </div>
+</div>
+
+<!-- painel dev (diagnóstico escondido do jogador; abre no ⚙, na tecla "d" ou com ?dev=1) -->
+<button id="devBtn" title="painel dev (tecla d)" aria-label="painel dev">⚙</button>
+<div class="dev hidden" id="dev">
+  <div class="dev-head"><span>painel dev · diagnóstico</span><button id="devClose" title="fechar">✕</button></div>
+  <div class="dev-sub">📊 medição ao vivo (getStats · 1×/s)</div>
+  <pre class="log" id="stats">abre com a tecla D durante a partida…</pre>
+  <div class="devhist" id="histWords"></div>
+  <pre class="log" id="log" aria-hidden="true">log…</pre>
+</div>
+
+<!-- overlay da PARTIDA: contagem 3-2-1, revelação ("Era… X!") e pódio com revanche -->
+<div class="ovl hidden" id="ov" aria-live="off">
+  <canvas class="confete hidden" id="confete" aria-hidden="true"></canvas>
+  <div class="ov-big" id="ovBig"></div>
+  <div class="ov-sub" id="ovSub"></div>
+  <div class="podio-bars hidden" id="podioBars"></div>
+  <button id="btnRevanche" class="btn action hidden" style="font-size:20px">🔁 REVANCHE</button>
+  <button id="btnEncerra" class="btn action hidden" style="font-size:18px">🏁 Ver o resultado</button>
+  <button id="btnComecar" class="btn action hidden" style="font-size:20px">▶️ Começar rodada</button>
+  <button id="btnShare" class="btn hidden" style="font-size:17px">📤 Compartilhar</button>
+  <button id="btnSair" class="btn hidden" style="font-size:15px">🚪 Sair da sala</button>   <!-- UX-22: o pódio não é um beco: além da revanche dá pra sair -->
+</div>
+
+<!-- D2: celebração RÁPIDA do acerto (mesmo momento nos 2 aparelhos) — flash + carimbo da palavra + confete.
+     Transparente e pointer-events:none pra nunca cobrir a partida nem roubar clique; some sozinho. -->
+<div class="acerto hidden" id="acerto" aria-hidden="true">
+  <canvas id="acConf"></canvas>
+  <div class="ac-stamp" id="acStamp"></div>
+  <!-- H4: badge de combo (só aparece quando 2+ acertos seguidos na rodada) -->
+  <div class="ac-combo hidden" id="acCombo"></div>
+</div>
+<style>
+/* G1: menu criar/entrar sala — primeira tela. Reusa os botões .role já aprovados; zero visual novo. */
+.lobby{ display:flex; flex-direction:column; gap:14px; align-items:center; margin:8px auto 0; width:100%; max-width:560px; }
+.lobby-q{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:clamp(18px,4.5vw,24px); color:var(--ink,#2e3a4e); text-align:center; }
+/* a promessa do jogo cabe numa linha embaixo do título, e é ela que substitui a escolha de modo */
+.lobby-sub{ font-size:14px; font-weight:700; line-height:1.4; text-align:center; max-width:44ch;
+  margin:-2px auto 2px; color:var(--ink-soft,#6b7280); }
+
+/* o cartão "quem é você" mora no ui.css: a tela inicial (index.html) usa o mesmo */
+/* o avatar no roster do lobby e na tabela de pontos — mesmo desenho, tamanhos diferentes */
+.av-chip{ flex:0 0 auto; display:inline-grid; place-items:center; border-radius:50%;
+  width:26px; height:26px; font-size:15px; line-height:1; box-shadow:inset 0 -1px 0 rgba(0,0,0,.15); }
+.comp-score .av-chip{ width:22px; height:22px; font-size:13px; }
+.qa-btn .av-chip{ width:24px; height:24px; font-size:14px; margin-right:6px; }
+.lobby-opts{ display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }
+@media (max-width:460px){ .lobby-opts{ grid-template-columns:1fr; } }
+.joinform{ display:flex; gap:8px; width:100%; }
+.joinform #codeIn{ flex:1; min-width:0; text-transform:uppercase; letter-spacing:.12em;
+  font-family:"Baloo 2",sans-serif; font-weight:800; font-size:18px; text-align:center;
+  color:var(--ink,#2e3a4e); background:var(--inset,#fff6e9); border:2px solid var(--edge,#e7dcc4);
+  border-radius:14px; padding:0 12px; min-height:52px; }
+.joinform #codeIn:focus-visible{ outline:3px solid var(--teal,#2a7f7f); outline-offset:2px; }
+.joinerr{ font-size:14px; font-weight:700; color:var(--no,#e2795f); text-align:center; }
+/* G3: zoeira — palpite errado do adivinhador vira balão de quadrinho na tela do mímico */
+.zoeira{ position:absolute; left:50%; top:11%; transform:translateX(-50%); z-index:6; pointer-events:none; max-width:82%; text-align:center; }
+/* balão "adesivo" (escolha da vitrine): sticker terracota, contorno creme, levemente torto — sem rabinho de quadrinho */
+.zoeira .zt{ display:inline-block; position:relative; font-family:"Baloo 2",sans-serif; font-weight:800;
+  font-size:clamp(20px,5.5vw,40px); line-height:1.08; color:#fff6e9; background:#e2725b;
+  border:5px solid #fff6e9; border-radius:16px; padding:.26em .64em; word-break:break-word;
+  box-shadow:0 4px 0 rgba(0,0,0,.18), 0 12px 22px -6px rgba(226,114,91,.55); transform:rotate(-3deg); }
+.zoeira .zt::after{ display:none; }
+.zoeira.quase .zt{ color:#fff6e9; background:#2a7f7f; border-color:#fff6e9; }   /* "quase" = adesivo teal */
+.zoeira.go{ animation:zoeiraPop .5s cubic-bezier(.2,.8,.3,1.35) both; }
+@keyframes zoeiraPop{ 0%{ transform:translateX(-50%) scale(.3) rotate(-6deg); opacity:0; }
+  32%{ transform:translateX(-50%) scale(1.12) rotate(2deg); opacity:1; }
+  100%{ transform:translateX(-50%) scale(1) rotate(-1.5deg); opacity:1; } }
+body.sem-anim .zoeira.go{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .zoeira.go{ animation:none; } }
+
+/* ===== lobby da sala (roster/apelidos) — o .role.festa saiu junto com a escolha de modo ===== */
+#festaLobby{ display:flex; flex-direction:column; gap:10px; }
+#festaLobby .festa-head{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:18px; color:#2e3a4e; }
+#festaLobby .festa-head b{ color:#cf9c14; }
+#festaLobby .festa-nick-l{ font-size:12px; font-weight:800; color:#6b7280; margin:2px 0 -4px; }
+#festaNick, #festaSalaIn{ font-family:"Baloo 2",sans-serif; font-weight:700; font-size:18px; padding:9px 12px; border-radius:12px; border:2px solid rgba(46,58,78,.16); background:#fff8ee; color:#2e3a4e; width:100%; }
+#festaSalaIn{ letter-spacing:2px; text-align:center; color:#2a7f7f; }
+.festa-roster{ list-style:none; margin:2px 0; padding:0; display:flex; flex-direction:column; gap:6px; max-height:230px; overflow-y:auto; }
+/* COMPETITIVO — tabela de pontos ao vivo (usa a paleta existente; nada de cor nova) */
+/* LAYOUT v2: a tabela virou COLUNA fixa (o max-height de 150px cortava em ~7 jogadores dentro de
+   uma coluna com 480px livres). Nome sobre pontos, em duas linhas: numa coluna de 148px o nome
+   sozinho fica com ~90px depois do rank e dos pontos — é o mesmo motivo pelo qual o Gartic empilha. */
+.comp-score{ display:flex; flex-direction:column; gap:2px; padding:6px; width:100%;
+  background:var(--inset,#fff6e9); border:2px solid var(--edge,#e7dcc4); border-radius:14px;
+  max-height:min(52vh,420px); overflow-y:auto; overscroll-behavior:contain;
+  box-shadow:0 6px 18px -12px rgba(0,0,0,.5); }
+.comp-score .cs-row{ display:flex; align-items:center; gap:6px; font-family:"Baloo 2",sans-serif; font-weight:800;
+  font-size:14px; color:var(--ink,#2e3a4e); padding:4px; border-radius:10px; }
+.comp-score .cs-row.eu{ background:rgba(42,127,127,.12); color:var(--teal-deep,#1e5f5f); }
+.comp-score .cs-row.acertou{ animation:csPop .5s ease; }
+.comp-score .cs-rank{ position:relative; min-width:22px; text-align:center; flex:0 0 auto; line-height:0; }
+.comp-score .cs-medal{ position:absolute; right:-5px; bottom:-4px; font-size:11px; font-style:normal; line-height:1;
+  text-shadow:0 1px 2px rgba(0,0,0,.5); }
+.comp-score .cs-corpo{ display:flex; flex-direction:column; min-width:0; flex:1 1 auto; line-height:1.15; }
+.comp-score .cs-nome{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.comp-score .cs-pts{ font-variant-numeric:tabular-nums; font-size:12px; color:var(--ink-soft,#6b7280); }
+.comp-score .cs-row.eu .cs-pts{ color:var(--teal-deep,#1e5f5f); }
+@keyframes csPop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.06); } 100%{ transform:scale(1); } }
+@media (prefers-reduced-motion:reduce){ .comp-score .cs-row.acertou{ animation:none; } }
+
+/* ==================== LAYOUT v2 — a estrutura inspirada no Gartic ====================
+   Orçamento medido no celular (390x844): palco 219 (16/9 na largura toda) + faixa de tempo 12 +
+   gamebar ~44 + utilitários ~52 = ~327. Sobram ~480 para o painel, que é onde o jogo acontece.
+   O palco NÃO ficou maior — ele sempre coube; o que mudou é que nada mais o empurra pra baixo. */
+
+/* relógio como FAIXA que esvazia. Anima por transform (composited), não por width. */
+.tempo-barra{ height:12px; border-radius:999px; overflow:hidden;
+  background:var(--edge,#e7dcc4); box-shadow:inset 0 1px 3px rgba(96,64,28,.25); }
+.tempo-barra > i{ display:block; height:100%; border-radius:999px; transform-origin:left center;
+  background:linear-gradient(90deg,#f7cd4a,var(--amarelo,#f2b705));
+  transition:transform .95s linear, background .3s; }
+.tempo-barra.urg > i{ background:linear-gradient(90deg,#ff9d5c,#e8503a); }
+@media (prefers-reduced-motion:reduce){ .tempo-barra > i{ transition:none; } }
+
+/* fileira de utilitários: agrupados e fora do caminho, como os quatro amarelos do Gartic */
+.util-bar{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.util-bar .util{ flex:0 0 auto; width:46px; height:46px; display:grid; place-items:center;
+  font-size:20px; line-height:1; cursor:pointer; color:var(--ink,#2e3a4e);
+  background:linear-gradient(180deg,#fff,var(--inset,#fff6e9));
+  border:2px solid var(--edge,#e7dcc4); border-bottom-width:4px; border-radius:14px; }
+.util-bar .util:active{ transform:translateY(2px); border-bottom-width:2px; }
+.util-bar .util.on{ color:#fff; border-color:var(--teal-deep,#1e5f5f);
+  background:linear-gradient(180deg,#4fb3a5,var(--teal,#2a7f7f)); }
+.util-bar .util:focus-visible{ outline:3px solid var(--teal,#2a7f7f); outline-offset:2px; }
+
+/* painel de duas colunas. Nem ele nem as colunas têm fundo ou padding: com os filhos escondidos
+   tudo colapsa pra altura zero sozinho, sem JS de sincronia pra manter em dia. */
+.painel{ display:flex; align-items:flex-start; gap:8px; }
+.pn-esq{ flex:0 0 38%; min-width:0; max-width:210px; }
+.pn-dir{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:8px; }
+@media (min-width:720px){ .pn-esq{ flex:0 0 220px; max-width:260px; } }
+
+/* o mural: de quem é a vez, quem acertou, qual era a palavra — e os SEUS palpites */
+.eventos{ display:flex; flex-direction:column; gap:3px; padding:8px 10px;
+  min-height:120px; max-height:min(40vh,260px); overflow-y:auto; overscroll-behavior:contain;
+  background:var(--inset,#fff6e9); border:2px solid var(--edge,#e7dcc4); border-radius:14px;
+  font-size:14px; line-height:1.35; font-weight:700; color:var(--ink,#2e3a4e); }
+.eventos .ev b{ color:var(--teal-deep,#1e5f5f); }
+.eventos .ev.sist{ font-weight:600; color:var(--ink-soft,#6b7280); }
+.eventos .ev.ok{ color:#1c7a4a; }
+.eventos .ev.no{ color:#9a3f2f; }
+
+/* o campo de palpite sozinho, largura toda, no pé da coluna — o "Responda aqui..." do Gartic */
+#adivCtl.guess{ display:flex; flex-direction:column; align-items:stretch; gap:6px;
+  padding:0; background:none; border:none; box-shadow:none; min-height:0; }
+#adivCtl.guess #palpite{ width:100%; margin:0; }
+#adivCtl.guess .feedback{ text-align:center; }
+
+/* tampa de quem foi escondido pelo botão 🙈 */
+.stage-tampa{ position:absolute; inset:0; z-index:6; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:10px; text-align:center; padding:16px;
+  background:#1b2536; color:#e8eef7; font-weight:800; }
+.stage-tampa .st-em{ font-size:40px; }
+.stage-tampa .st-t{ font-size:15px; max-width:280px; }
+
+/* durante a partida some o que é de onboarding: o bloco de privacidade e a nota técnica ocupavam
+   ~25% da tela justamente quando ninguém os lê. Eles voltam no lobby e no pódio. */
+body.em-jogo .privacy, body.em-jogo .note{ display:none; }
+/* e o troféu do gamebar vira duplicata da coluna de jogadores (o "muito lixo na tela") */
+body.em-jogo .gamebar .placar, body.em-jogo .gamebar .peers{ display:none; }
+/* o relógio-anel encolhe: quem manda agora é a faixa. Continua visível e legível. */
+body.em-jogo .gamebar{ gap:6px; padding:4px 10px; min-height:0; }
+body.em-jogo .word .catm, body.em-jogo .cathint{ font-size:12px; }
+/* o status vira uma linha: durante a partida o mural e a palavra já contam a história, e ele
+   sozinho ocupava 57px que jogavam o resto da coluna pra fora da tela. */
+body.em-jogo .status{ font-size:13px; padding:6px 10px; }
+/* a marca comia 106px acima do palco — medido. Durante a partida a tela é do jogo (o Gartic
+   também não mostra logo nenhum sobre o canvas); ela volta no lobby e no pódio. */
+body.em-jogo .brand{ display:none; }
+/* a palavra continua a maior coisa da barra, mas sem estourar três linhas */
+body.em-jogo .word .lab{ display:none; }
+body.em-jogo .word .txt{ font-size:clamp(18px,4.4vw,24px); }
+/* o anel do relógio fica: os testes leem o #tval e há quem prefira o número exato. Só encolhe,
+   porque quem manda agora é a faixa. transform (e não display:none) mantém ele legível e medível. */
+body.em-jogo .tempo{ transform:scale(.62); transform-origin:center; margin:-10px -6px; }
+/* pro MÍMICO o que importa na coluna é a câmera, não o mural: ela sobe pro topo.
+   Medido: o botão 📷 estava em y=710 de 844 — quase o mesmo y=768 de que o dono reclamou. */
+.pn-dir #mimicoCtl{ order:-1; }
+/* e no FAMILIAR o que importa mais que tudo é apontar quem acertou: é a jogada do mímico, feita
+   com ele ainda atuando. Medido antes disto: y=751 numa tela de 844, saindo pela borda de baixo. */
+.pn-dir #quemAcertou{ order:-2; }
+/* e empilhado numa coluna de 219px ele virava uma torre de 300px que empurrava o status pra fora
+   da tela. Em linha que quebra, com botão menor, cabe no mesmo lugar sem perder controle nenhum. */
+body.em-jogo .pn-dir #mimicoCtl{ flex-direction:row; flex-wrap:wrap; gap:6px;
+  padding:0; background:none; border:none; box-shadow:none; min-height:0; }
+body.em-jogo .pn-dir #mimicoCtl .btn{ flex:1 1 auto; font-size:13px; padding:9px 10px; min-height:0; }
+body.em-jogo .pn-dir #mimicoCtl .seg{ flex:1 1 100%; }
+/* A página não pode rolar o palco pra fora quando o teclado abre. Medido no adivinhador:
+   scrollY=231, palco em y=-125, 9% do vídeo na tela. Agora quem rola é a COLUNA, não a página.
+   O .app já é flex-column (ui.css) com gap:16 e 48px de padding embaixo — em partida isso é
+   espaço morto, então aperta. min-height (e não height) porque os cards de erro da câmera são
+   in-flow: se a altura fosse travada com overflow:hidden, eles seriam cortados. */
+body.em-jogo .app{ gap:8px; min-height:100dvh;
+  padding-top:calc(8px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px)); }
+body.em-jogo .painel{ flex:1 1 auto; min-height:0; overflow:hidden; }
+body.em-jogo .pn-esq, body.em-jogo .pn-dir{ height:100%; overflow-y:auto; overscroll-behavior:contain; }
+body.em-jogo .comp-score, body.em-jogo .eventos{ max-height:none; }
+.festa-peer{ display:flex; align-items:center; gap:1px; background:#fff8ee; border-radius:10px; padding:8px 12px; font-family:"Baloo 2",sans-serif; font-weight:700; font-size:16px; color:#2e3a4e; box-shadow:inset 0 1px 3px rgba(96,64,28,.1); }
+.festa-peer span{ margin-left:5px; }
+.festa-peer .vc{ color:#2a7f7f; font-weight:800; }
+.festa-wait{ text-align:center; color:#6b7280; font-weight:700; font-size:15px; padding:10px; }
+/* ⚙️ configurações da partida (só o anfitrião) — reusa a cara do seletor de baralho, nada de estilo novo */
+.cfg{ background:#fff8ee; border:2px solid var(--edge,#e7dcc4); border-radius:12px; padding:8px 12px; }
+.cfg > summary{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:15px; color:var(--ink,#2e3a4e); cursor:pointer; list-style:none; padding:4px 0; min-height:36px; display:flex; align-items:center; }
+.cfg > summary::-webkit-details-marker{ display:none; }
+.cfg > summary::after{ content:"▾"; margin-left:auto; color:var(--ink-soft,#8b93a3); }
+.cfg[open] > summary::after{ content:"▴"; }
+.cfg-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; margin-top:6px; }
+@media (max-width:460px){ .cfg-grid{ grid-template-columns:1fr; } }
+.cfg-l{ display:flex; flex-direction:column; gap:3px; font-size:12px; font-weight:800; color:#6b7280; }
+.cfg-l select{ font-family:"Baloo 2",sans-serif; font-weight:700; font-size:14px; color:var(--ink,#2e3a4e);
+  background:var(--inset,#fff6e9); border:2px solid var(--edge,#e7dcc4); border-radius:10px; padding:0 8px; min-height:44px; cursor:pointer; width:100%; }
+.cfg-l select:focus-visible{ outline:3px solid var(--teal,#2a7f7f); outline-offset:2px; }
+.cfg-dica{ font-size:12.5px; color:var(--ink-soft,#8b93a3); margin-top:8px; line-height:1.45; }
+
+/* ===== VOZ: microfone ligado ===== os botões 🎤/🎙️ agora são .util na fileira de utilitários
+   (LAYOUT v2), mas a pulsação fica: ela é o único sinal de que o microfone está ABERTO. */
+@keyframes vozPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(226,114,91,.55); } 50%{ box-shadow:0 0 0 9px rgba(226,114,91,0); } }
+.util-bar #btnVoz.on, .util-bar #vozJogo.on, .util-bar #btnPapo.on{ animation:vozPulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce){ .util-bar .util.on{ animation:none; } }
+
+/* ===== VOZ NO JOGO: botão 🔊 falar (microfone ao vivo) ===== */
+/* BATE-PAPO POR VOZ da sala (voz-sala.js). No lobby ele é um CARD, não um ícone escondido:
+   o dono relatou que "não está claro como ativa", e ícone de 44px no canto não resolve isso. */
+.vozcard{ display:flex; flex-direction:column; align-items:center; gap:7px; margin:10px 0 2px; }
+.voz-liga{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:15px; padding:11px 18px;
+  border-radius:999px; border:2px solid var(--teal); background:#fff; color:var(--ink); cursor:pointer;
+  min-height:46px; }                                   /* alvo de toque confortável no celular */
+.voz-liga:hover{ background:#f2fbfb; }
+.voz-liga[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal-deep); color:#fff; }
+.voz-medidor{ width:min(260px,80%); height:9px; border-radius:999px; background:rgba(46,58,78,.14); overflow:hidden; }
+.voz-medidor i{ display:block; height:100%; width:0%; border-radius:999px; background:var(--teal);
+  transition:width .08s linear; }
+.voz-dica{ font-size:12.5px; opacity:.72; text-align:center; max-width:34ch; line-height:1.35; }
+/* prévia da câmera no lobby: pequena de propósito. Serve pra pessoa confirmar que o navegador
+   pegou a câmera CERTA (quem tem duas webcams descobre aqui, não na sua vez de mimicar). */
+.cam-prev{ width:132px; height:99px; object-fit:cover; border-radius:12px; background:#0006;
+  border:2px solid var(--teal); transform:scaleX(-1); }   /* espelhado: é como a pessoa se vê */
+
+/* FAMILIAR — o mímico aponta quem acertou. Botões largos porque a pessoa está de pé, atuando,
+   e vai tocar sem olhar direito: alvo pequeno aqui custa a rodada. */
+.quem-acertou{ display:flex; flex-direction:column; gap:7px; align-items:center; margin:8px 0 4px; }
+.qa-tit{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:15px; opacity:.85; }
+.qa-lista{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; width:100%; }
+.qa-btn{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:15px; padding:12px 16px;
+  min-height:50px; border-radius:999px; border:2px solid var(--teal); background:#fff; color:var(--ink);
+  cursor:pointer; flex:1 1 auto; max-width:48%; }
+.qa-btn:hover{ background:#f2fbfb; }
+.qa-btn:active{ transform:scale(.97); }
+@media (max-width:420px){ .qa-btn{ max-width:100%; flex-basis:100%; } }
+/* G6: freeze-frame da pose no acerto — espelha o #out (mesma resolução + cover), some sozinho */
+.acfreeze{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:7; pointer-events:none;
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.92); }   /* moldura de "foto" */
+.acfreeze.go{ animation:acFreezeIn .22s ease-out both; }
+@keyframes acFreezeIn{ 0%{ opacity:0; transform:scale(1.04); } 100%{ opacity:1; transform:scale(1); } }
+body.sem-anim .acfreeze.go{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .acfreeze.go{ animation:none; } }
+/* H1: reações-relâmpago — barra de emoji do adivinhador + bolhas que sobem no palco */
+.reacoes{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:2px; }
+.reac{ font-size:24px; line-height:1; min-width:48px; min-height:48px; display:grid; place-items:center;
+  background:var(--inset,#fff6e9); border:2px solid var(--edge,#e7dcc4); border-radius:14px; cursor:pointer;
+  transition:transform .08s ease, background .15s ease; }
+.reac:active{ transform:scale(.86); }
+.reac:focus-visible{ outline:3px solid var(--teal,#2a7f7f); outline-offset:2px; }
+.reac.pop{ animation:reacPop .3s ease; }
+@keyframes reacPop{ 0%{ transform:scale(1);} 40%{ transform:scale(1.25);} 100%{ transform:scale(1);} }
+.reac-float{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; }
+.reac-bolha{ position:absolute; bottom:8%; font-size:clamp(30px,7vw,52px); line-height:1;
+  will-change:transform,opacity; animation:reacSobe 1.6s cubic-bezier(.3,.7,.4,1) forwards;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+@keyframes reacSobe{ 0%{ transform:translateY(0) scale(.5); opacity:0; }
+  15%{ transform:translateY(-10%) scale(1.1); opacity:1; } 70%{ opacity:1; }
+  100%{ transform:translateY(-70%) scale(1); opacity:0; } }
+body.sem-anim .reac-bolha{ animation:reacFade 1s ease forwards; }
+@keyframes reacFade{ 0%{ opacity:0;} 15%{ opacity:1;} 80%{ opacity:1;} 100%{ opacity:0;} }
+@media (prefers-reduced-motion: reduce){ .reac-bolha{ animation:reacFade 1s ease forwards; } }
+/* H3: termômetro quente/frio — esquenta com os palpites errados que chegam perto */
+.termo{ display:flex; align-items:center; gap:8px; justify-content:center; max-width:340px; margin:2px auto 0;
+  padding:5px 12px; border-radius:999px; background:var(--inset,#fff6e9); border:2px solid var(--edge,#e7dcc4); }
+.termo-emoji{ font-size:20px; line-height:1; }
+.termo-bar{ flex:1; height:10px; border-radius:999px; background:rgba(46,58,78,.12); overflow:hidden; min-width:80px; }
+.termo-bar i{ display:block; height:100%; width:20%; border-radius:999px;
+  background:linear-gradient(90deg,#2a7f7f,#f2c230,#e2725b); transition:width .35s ease; }
+.termo-lab{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:13px; color:var(--ink-soft,#8b93a3); min-width:70px; text-align:left; }
+.termo.quente .termo-lab{ color:#b3402c; }
+/* revisão-H: reduced-motion também desliga a transição do termômetro e o "pop" dos botões de reação */
+body.sem-anim .termo-bar i{ transition:none; } body.sem-anim .reac.pop{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .termo-bar i{ transition:none; } .reac.pop{ animation:none; } }
+/* H4: badge de combo — empilha abaixo do carimbo (a coluna está na regra .acerto do bloco Dia 2/3) */
+.ac-combo{ font-family:"Baloo 2",sans-serif; font-weight:900; font-size:clamp(20px,5vw,38px); color:#fff;
+  background:linear-gradient(180deg,#f2c230,#e2725b); padding:.12em .5em; border-radius:999px;
+  box-shadow:0 5px 0 rgba(0,0,0,.2); text-shadow:0 2px 0 rgba(0,0,0,.22); transform:scale(0); }
+.ac-combo.go{ animation:comboPop .8s cubic-bezier(.2,.8,.3,1.3) both; }
+@keyframes comboPop{ 0%{ transform:scale(0) rotate(-8deg); opacity:0; } 20%{ transform:scale(1.2) rotate(3deg); opacity:1; }
+  36%{ transform:scale(1) rotate(0); } 78%{ transform:scale(1); opacity:1; } 100%{ transform:scale(.9); opacity:0; } }
+body.sem-anim .ac-combo.go{ animation:none; transform:scale(1); opacity:1; }
+@media (prefers-reduced-motion: reduce){ .ac-combo.go{ animation:none; transform:scale(1); opacity:1; } }
+/* I1: bolinha de qualidade da conexão no gamebar (verde/amarelo/vermelho, silenciosa) */
+.sinal{ width:11px; height:11px; border-radius:50%; flex:none; align-self:center; background:#8b93a3;
+  box-shadow:0 0 0 3px rgba(139,147,163,.18); }
+.sinal.bom{ background:#37b07a; box-shadow:0 0 0 3px rgba(55,176,122,.20); }
+.sinal.medio{ background:#f2c230; box-shadow:0 0 0 3px rgba(242,194,48,.22); }
+.sinal.ruim{ background:#e2725b; box-shadow:0 0 0 3px rgba(226,114,91,.22); }
+/* Dia 2/3: partida (timer, overlay, avisos) — só desta página */
+/* C4: timer vira ANEL que drena (lê de longe) + número no centro; vermelho só nos 10s finais */
+.tempo{ position:relative; width:50px; height:50px; flex:none; display:grid; place-items:center;
+  font-family:"Baloo 2",sans-serif; font-weight:800; font-size:17px; color:var(--teal-deep,#1e5f5f); font-variant-numeric:tabular-nums; }
+.tempo::before{ content:""; position:absolute; inset:0; border-radius:50%; z-index:0;
+  background:conic-gradient(var(--teal,#2a7f7f) calc(var(--p,100) * 1%), rgba(42,127,127,.16) 0);
+  -webkit-mask:radial-gradient(farthest-side, transparent 65%, #000 66%);
+          mask:radial-gradient(farthest-side, transparent 65%, #000 66%); }
+.tempo b{ position:relative; z-index:1; }
+.tempo.urg{ color:#b3402c; animation:tpulse .5s infinite alternate; }
+.tempo.urg::before{ background:conic-gradient(#e2725b calc(var(--p,100) * 1%), rgba(226,114,91,.22) 0); }
+@keyframes tpulse{ from{ transform:scale(1);} to{ transform:scale(1.12);} }
+body.sem-anim .tempo.urg{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .tempo.urg{ animation:none; } }
+.rodpill{ font-size:14px; font-weight:800; color:var(--ink-soft,#8b93a3); }
+.ovl{ position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; justify-content:safe center; overflow-y:auto; gap:12px; background:rgba(15,10,30,.84); backdrop-filter:blur(4px);
+  text-align:center; padding:calc(20px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px)); animation:ovlfade .18s ease both; }   /* C8: entra suave; F4: rola se o pódio ficar alto (tela baixa); K3: respeita o notch quando rola */
+@keyframes ovlfade{ from{ opacity:0; } to{ opacity:1; } }
+body.sem-anim .ovl{ animation:none; }
+.ov-big{ font-family:"Baloo 2",sans-serif; font-weight:900; font-size:clamp(38px,9vw,84px);
+  color:#ffce70; text-shadow:0 4px 0 rgba(0,0,0,.35); line-height:1.1; will-change:transform;
+  max-width:92vw; word-break:break-word; text-wrap:balance; }   /* H5: categorias/palavras longas quebram em vez de cortar na borda */
+.ov-sub{ font-size:clamp(16px,3.5vw,24px); color:#fff; font-weight:700; }
+/* C1: overlay da partida com peso — contagem pula, VALENDO bate, revelação carimba */
+@keyframes ovpop{ 0%{ transform:scale(1.9); opacity:0; } 30%{ opacity:1; } 62%{ transform:scale(.9); } 100%{ transform:scale(1); opacity:1; } }
+@keyframes ovslam{ 0%{ transform:scale(2.5); opacity:0; letter-spacing:.28em; }
+  42%{ opacity:1; } 72%{ transform:scale(.9); letter-spacing:0; } 100%{ transform:scale(1); text-shadow:0 4px 0 rgba(0,0,0,.35), 0 0 34px rgba(242,194,48,.55); } }
+@keyframes ovstamp{ 0%{ transform:scale(2.3) rotate(-11deg); opacity:0; } 55%{ opacity:1; } 76%{ transform:scale(.94) rotate(3deg); } 100%{ transform:scale(1) rotate(-1.6deg); opacity:1; } }
+.ov-big.anim-pop{ animation:ovpop .5s cubic-bezier(.2,.9,.3,1.35) both; }
+.ov-big.anim-slam{ animation:ovslam .55s cubic-bezier(.2,.85,.3,1.25) both; }
+.ov-big.anim-stamp{ animation:ovstamp .6s cubic-bezier(.2,.8,.3,1.2) both; }
+body.sem-anim .ov-big.anim-pop, body.sem-anim .ov-big.anim-slam, body.sem-anim .ov-big.anim-stamp{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .ov-big.anim-pop, .ov-big.anim-slam, .ov-big.anim-stamp{ animation:none; } }
+/* D2: celebração do acerto — leve, por cima do palco, some sozinha */
+.acerto{ position:fixed; inset:0; z-index:58; pointer-events:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }   /* H4: coluna p/ empilhar carimbo + combo */
+.acerto #acConf{ position:absolute; inset:0; width:100%; height:100%; }
+.acerto.flash{ animation:acFlash .34s ease-out; }          /* "hit-stop": pulso dourado de impacto */
+@keyframes acFlash{ 0%{ background:rgba(242,194,48,0);} 20%{ background:rgba(242,194,48,.20);} 100%{ background:rgba(242,194,48,0);} }
+.ac-stamp{ position:relative; font-family:"Baloo 2",sans-serif; font-weight:800;
+  font-size:clamp(24px,6.5vw,56px); color:#fff; line-height:1.08; text-align:center;
+  max-width:90vw; white-space:normal; word-break:break-word;   /* revisão-D: frases de 2-3 palavras não estouram no 320px */
+  background:linear-gradient(180deg, var(--teal,#2a7f7f), var(--teal-deep,#1e5f5f));
+  padding:.28em .66em; border-radius:999px; transform:scale(0); opacity:0;
+  box-shadow:0 8px 0 rgba(0,0,0,.22), 0 0 30px rgba(242,194,48,.5); text-shadow:0 2px 0 rgba(0,0,0,.25); }
+.ac-stamp.go{ animation:acPop .82s cubic-bezier(.2,.8,.3,1.25) both; }
+@keyframes acPop{ 0%{ transform:scale(.4) rotate(-7deg); opacity:0; } 16%{ transform:scale(1.14) rotate(-2deg); opacity:1; }
+  30%{ transform:scale(1) rotate(0); } 74%{ transform:scale(1); opacity:1; } 100%{ transform:scale(.97); opacity:0; } }
+body.sem-anim .acerto.flash{ animation:none; }
+body.sem-anim .ac-stamp.go{ animation:none; transform:scale(1); opacity:1; }
+/* revisão-D: reduced-motion do SO também mostra o carimbo ESTÁTICO (sem pop/flash) — antes ficava invisível */
+@media (prefers-reduced-motion: reduce){ .acerto.flash{ animation:none; } .ac-stamp.go{ animation:none; transform:scale(1); opacity:1; } }
+/* E5: animação "como jogar" — loop de 3 batidas; para de mexer no reduced-motion (mostra o frame do acerto) */
+.cj-svg{ display:block; width:100%; max-width:320px; height:auto; margin:2px auto 16px; }
+.cj-arm{ transform-box:fill-box; transform-origin:2px 6px; animation:cjwave 1.5s ease-in-out infinite; }
+@keyframes cjwave{ 0%,100%{ transform:rotate(4deg); } 30%{ transform:rotate(-38deg); } 65%{ transform:rotate(16deg); } }
+.cj-swish{ animation:cjswish 1.5s ease-in-out infinite; }
+@keyframes cjswish{ 0%,100%{ opacity:0; } 40%{ opacity:.9; } }
+.cj-arrow{ animation:cjdash 1.4s linear infinite; }
+@keyframes cjdash{ to{ stroke-dashoffset:-22; } }
+.cj-think{ animation:cjthink 3s ease-in-out infinite; }
+@keyframes cjthink{ 0%,42%{ opacity:1; } 52%,100%{ opacity:0; } }
+.cj-got{ opacity:0; transform-box:fill-box; transform-origin:center; animation:cjgot 3s ease-in-out infinite; }
+@keyframes cjgot{ 0%,45%{ opacity:0; transform:scale(.5); } 55%{ opacity:1; transform:scale(1.25); } 66%,92%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(1); } }
+.cj-s0{ animation:cjthink 3s ease-in-out infinite; }
+.cj-s1{ opacity:0; animation:cjs1 3s ease-in-out infinite; }
+@keyframes cjs1{ 0%,48%{ opacity:0; } 58%,94%{ opacity:1; } 100%{ opacity:0; } }
+body.sem-anim .cj-svg *{ animation:none !important; }
+body.sem-anim .cj-think, body.sem-anim .cj-s0, body.sem-anim .cj-swish{ opacity:0; }
+body.sem-anim .cj-got, body.sem-anim .cj-s1{ opacity:1; transform:none; }
+@media (prefers-reduced-motion: reduce){ .cj-svg *{ animation:none !important; }
+  .cj-think, .cj-s0, .cj-swish{ opacity:0; } .cj-got, .cj-s1{ opacity:1; transform:none; } }
+/* F3: seletor de baralho (filtro de palavras) — combina com a barra do mímico */
+.baralho-pick{ display:inline-flex; align-items:center; gap:5px; }
+.baralho-pick .bl{ font-size:17px; }
+#baralho{ font-family:"Baloo 2",sans-serif; font-weight:700; font-size:14px; color:var(--ink);
+  background:var(--inset,#fff6e9); border:2px solid var(--edge,#e7dcc4); border-radius:12px;
+  padding:0 8px; min-height:44px; cursor:pointer; max-width:180px; }
+#baralho:focus-visible{ outline:3px solid var(--teal); outline-offset:2px; }
+/* F4: histórico da dupla no pódio (sobre o overlay escuro) */
+.podio-hist{ margin-top:12px; text-align:center; }
+.ph-top{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:15px; color:#ffce70; }
+.ph-lab{ font-size:11px; color:rgba(255,255,255,.6); margin-top:9px; text-transform:uppercase; letter-spacing:.09em; }
+.ph-chips{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:5px; }
+.ph-chip{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:14px; min-width:24px; padding:3px 8px; border-radius:8px; background:rgba(255,255,255,.14); color:#fff; }
+.ph-chip.atual{ background:#f2c230; color:#2e3a4e; }
+/* C2: pódio de fim de festa — barras por rodada, selo de recorde, confete, REVANCHE protagonista */
+.confete{ position:absolute; inset:0; pointer-events:none; z-index:2; }
+.podio-bars{ display:flex; flex-direction:column; gap:8px; width:min(340px,82%); margin:2px 0 4px; }
+.pbar{ display:flex; align-items:center; gap:10px; font-family:"Baloo 2",sans-serif; font-weight:800; }
+.pbar .pl{ width:30px; text-align:right; font-size:14px; color:#c7bce0; }
+.pbar .pt{ flex:1; height:16px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden; }
+.pbar .pt i{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#e2725b,#f2c230); transform-origin:left; animation:pbargrow .6s cubic-bezier(.2,.85,.3,1) both; }
+.pbar .pv{ width:22px; font-size:16px; color:#ffce70; }
+@keyframes pbargrow{ from{ transform:scaleX(0);} to{ transform:scaleX(1);} }
+.podio-selo{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:16px; color:#ffce70; margin-top:2px; text-align:center; }
+.podio-selo.novo{ background:linear-gradient(90deg,#f2c230,#e2725b,#f2c230); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:seloglow 1.1s ease-in-out infinite alternate; }
+@keyframes seloglow{ from{ filter:drop-shadow(0 0 2px rgba(242,194,48,.35)); } to{ filter:drop-shadow(0 0 12px rgba(242,194,48,.85)); } }
+#ov #btnRevanche{ animation:revpulse 1.5s ease-in-out infinite; }
+@keyframes revpulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.055);} }
+body.sem-anim .pbar .pt i, body.sem-anim .podio-selo.novo, body.sem-anim #ov #btnRevanche{ animation:none; }
+/* C3: gamebar enxuta no celular — tempo em DESTAQUE, stats numa linha, palavra/categoria em linha própria */
+@media (max-width:420px){
+  #gamebar{ gap:7px 10px; padding:9px 11px; }
+  #gamebar .tempo{ order:0; width:58px; height:58px; font-size:19px; }        /* âncora: anel maior */
+  #gamebar .placar{ order:1; }
+  #gamebar .placar .num{ min-width:33px; height:33px; font-size:18px; padding:0 7px; }
+  #gamebar .placar .tro{ font-size:17px; }
+  #gamebar .rodpill{ order:2; font-size:12.5px; }
+  #gamebar .peers{ order:3; font-size:11.5px; padding:4px 9px; }
+  #gamebar .word, #gamebar .cathint{ order:4; flex:1 1 100%; justify-content:center; }  /* linha própria */
+  #gamebar .word{ display:flex; align-items:baseline; gap:6px; }
+  #gamebar .word .txt{ font-size:22px; } #gamebar .word .lab{ font-size:12px; }
+}
+.note-cam{ font-size:13px; color:var(--ink-soft,#8b93a3); text-align:center; margin-top:2px; }
+/* C5: feedback do palpite com personalidade — acerto vira SELO de vitória, erro fica em vermelho forte */
+.feedback.ok{ background:linear-gradient(180deg,#37b07a,var(--ok,#2f9e6b)); color:#fff; font-weight:800;
+  padding:5px 15px; border-radius:999px; box-shadow:0 3px 0 rgba(31,110,74,.5); text-shadow:0 1px 1px rgba(0,0,0,.28); }
+.feedback.no{ color:var(--no,#e2795f); font-weight:800; }
+.cam-ajuda{ display:flex; gap:14px; align-items:flex-start; background:var(--creme,#fff6e9); color:var(--ink,#2e3a4e);
+  border-radius:16px; padding:14px 16px; max-width:560px; margin:8px auto; text-align:left; box-shadow:0 4px 14px rgba(96,64,28,.18); }
+.cam-ajuda .ca-mask{ font-size:40px; line-height:1; flex:0 0 auto; }
+.cam-ajuda .ca-body{ display:flex; flex-direction:column; gap:6px; }
+.cam-ajuda .ca-head{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:17px; }
+.cam-ajuda .ca-txt{ font-size:13.5px; line-height:1.55; color:var(--ink-soft,#6b7280); }
+.cam-ajuda .btn{ align-self:flex-start; margin-top:6px; }   /* K5: genérico p/ camAjuda e palavraErro (cada card tem 1 botão) */
+#celQr{ width:min(220px,70vw); height:auto; background:#fff6e9; border-radius:12px; padding:8px; align-self:center; }
+#celUrl{ word-break:break-all; }
+@media (max-width:420px){ .cam-ajuda{ flex-direction:column; align-items:center; text-align:center; }
+  .cam-ajuda .btn{ align-self:center; width:100%; justify-content:center; } }
+/* B7: carregamento com marca (sobre o palco) */
+.carregando{ position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:14px; text-align:center; padding:20px;
+  background:radial-gradient(70% 70% at 50% 45%, rgba(37,27,62,.82), rgba(21,15,40,.92)); }
+.carregando .cr-mask{ font-size:64px; line-height:1; animation:crbob 1.6s ease-in-out infinite; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.carregando .cr-frase{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:clamp(18px,4vw,24px);
+  color:#ffce70; text-shadow:0 2px 8px rgba(0,0,0,.5); min-height:1.4em; transition:opacity .25s; }
+.carregando .cr-barra{ width:min(220px,60%); height:6px; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; }
+.carregando .cr-barra i{ display:block; height:100%; width:40%; border-radius:999px;
+  background:linear-gradient(90deg,#e2725b,#f2c230,#2a7f7f); animation:crslide 1.15s ease-in-out infinite; }
+@keyframes crbob{ 0%,100%{ transform:translateY(0) rotate(-3deg);} 50%{ transform:translateY(-10px) rotate(3deg);} }
+@keyframes crslide{ 0%{ transform:translateX(-120%);} 100%{ transform:translateX(320%);} }
+body.sem-anim .carregando .cr-mask{ animation:none; } body.sem-anim .carregando .cr-barra i{ animation:none; width:100%; }
+@media (prefers-reduced-motion: reduce){ .carregando .cr-mask{ animation:none; } .carregando .cr-barra i{ animation:none; width:100%; } }
+/* convite do mímico: QR + instrução (A3) */
+.invite{ display:flex; align-items:center; gap:18px; margin-top:12px; padding-top:12px;
+  border-top:1px dashed rgba(46,58,78,.18); flex-wrap:wrap; justify-content:center; }
+.invite #qr{ width:172px; height:172px; border-radius:14px; background:var(--creme,#fff6e9);
+  padding:9px; box-shadow:0 2px 12px rgba(0,0,0,.14); flex:0 0 auto; image-rendering:pixelated; }
+.invite-cap{ display:flex; flex-direction:column; gap:9px; align-items:flex-start; flex:1 1 210px; min-width:210px; }
+.inv-head{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:17px; color:var(--ink,#2e3a4e); line-height:1.3; }
+.inv-how{ font-size:14px; color:var(--ink-soft,#6b7280); }
+.invite-cap #btnCopiar{ font-size:16px; }
+.inv-foot{ font-size:12.5px; color:var(--ink-soft,#6b7280); }
+@media (max-width:420px){ .invite-cap{ align-items:center; text-align:center; flex-basis:100%; }
+  .invite-cap #btnCopiar, .invite-cap #btnCopiaCod{ width:100%; justify-content:center; } .invite #qr{ width:158px; height:158px; } }
+/* painel dev: rótulo da medição (A6) */
+.dev-sub{ font-size:12px; font-weight:700; color:var(--ink-soft,#8b93a3); margin:6px 0 2px; letter-spacing:.02em; }
+#stats{ color:#bfe6e6; }
+/* UX-13: teclado aberto no celular — palco encolhe pra caber palco + palpite acima do teclado */
+body.kb-aberta .stage{ aspect-ratio:auto; height:32vh; height:32svh; }   /* vh primeiro: navegador sem svh descartava a linha e o palco colapsava pra 0 */
+body.kb-aberta .floaties{ display:none; }
+body.kb-aberta .comp-score{ max-height:64px; }
+/* UX-14: os botões flutuantes (?, ⚙, 🔊) são fixos nos cantos — no celular o rodapé ganha respiro pra eles não cobrirem os controles */
+@media (max-width:520px){ .app{ padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); } }
+</style>
+<script src="chrome.js"></script>
+<script type="module" src="jogonet.js"></script>
+</body>
+</html>

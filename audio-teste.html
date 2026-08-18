@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GESTICULA! — teste de sala de áudio</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{ --roxo:#251b3e; --roxo2:#3a2b57; --creme:#fff8ee; --terra:#e2725b; --terra2:#bf5540; --teal:#2a7f7f; --ink:#2e3a4e; }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; }
+  body{ font-family:"Nunito",system-ui,-apple-system,sans-serif; color:var(--creme);
+    background:radial-gradient(130% 110% at 50% 0%, var(--roxo2) 0%, var(--roxo) 45%, #150f28 100%) fixed; }
+  #setup{ max-width:560px; margin:0 auto; padding:28px 20px 60px; }
+  h1{ font-size:clamp(26px,7vw,36px); margin:.2em 0 .1em; }
+  .sub{ color:#d9cef2cc; font-weight:700; line-height:1.5; margin-top:0; }
+  .card{ background:var(--creme); color:var(--ink); border-radius:16px; padding:16px; margin-top:16px;
+    box-shadow:0 18px 40px -16px rgba(0,0,0,.6); }
+  label.field{ display:block; font-weight:800; font-size:14px; margin-bottom:10px; }
+  input[type=text]{ width:100%; font-size:17px; padding:10px 12px; border-radius:10px; border:2px solid #d8c8ab;
+    background:#fffaf1; color:var(--ink); font-weight:700; margin-top:5px; }
+  .check{ display:flex; gap:10px; align-items:flex-start; font-weight:800; font-size:15px; cursor:pointer;
+    background:#f6efe1; border-radius:12px; padding:12px; }
+  .check input{ width:22px; height:22px; margin-top:1px; flex:none; }
+  .check small{ display:block; font-weight:700; color:#6b7280; }
+  .share{ display:flex; gap:8px; margin-top:12px; }
+  .share input{ flex:1; font-size:13px; }
+  button{ font-family:inherit; font-weight:800; cursor:pointer; border:0; border-radius:12px; }
+  .btn{ background:#eee; color:var(--ink); padding:10px 14px; border:2px solid #d8c8ab; }
+  .big{ width:100%; margin-top:16px; font-size:20px; padding:16px; color:#fff; border-radius:16px;
+    background:linear-gradient(180deg,#e06b52,var(--terra)); border-bottom:5px solid var(--terra2); }
+  .nota{ color:#c7bce0; font-size:13px; font-weight:700; line-height:1.5; margin-top:14px; }
+  .nota b{ color:var(--creme); }
+  #jitsi{ display:none; position:fixed; inset:0; }
+  .tag{ display:inline-block; background:var(--teal); color:#fff; font-size:11px; font-weight:800;
+    padding:2px 8px; border-radius:999px; letter-spacing:.4px; }
+</style>
+</head>
+<body>
+<div id="setup">
+  <span class="tag">PROTÓTIPO · TESTE</span>
+  <h1>🔊 Sala de áudio</h1>
+  <p class="sub">Teste de voz-ao-vivo pra festa (Jitsi — grátis, <b>sem cartão</b>). Mande o link pra galera e entrem todos na <b>mesma sala</b>: um fala, todos ouvem.</p>
+
+  <div class="card">
+    <label class="field">Seu nome
+      <input type="text" id="nome" placeholder="como te chamam?" maxlength="20" autocomplete="off">
+    </label>
+    <label class="check">
+      <input type="checkbox" id="mimico">
+      <span>🎭 Sou o mímico<small>entro <b>mudo</b>, só escuto (não falo, senão entrego a mímica)</small></span>
+    </label>
+    <div class="share">
+      <input type="text" id="link" readonly aria-label="link da sala">
+      <button class="btn" id="copiar">📋 copiar</button>
+    </div>
+  </div>
+
+  <button class="big" id="entrar">🎤 Entrar na sala de áudio</button>
+
+  <p class="nota">Como testar: <b>todos abrem ESTA MESMA página</b> (mesmo endereço) — já caem juntos na mesma sala, <b>sem precisar de código</b>. Marque "sou o mímico" em UM só. Fale e veja se os outros ouvem.<br><br>
+  ⚠️ Quem <b>entrar primeiro</b> faz <b>1 login</b> (Google/etc.) pra abrir a sala — é do Jitsi, <b>não é cartão</b>; os outros entram direto. Abra no <b>Chrome/Safari</b> (não dentro do WhatsApp — o mini-navegador quebra o áudio).</p>
+</div>
+
+<div id="jitsi"></div>
+
+<script src="https://meet.jit.si/external_api.js"></script>
+<script>
+  const $ = (id)=>document.getElementById(id);
+  function code(){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+  // SALA FIXA: todo mundo que abre a página cai JUNTO, sem precisar casar código (era a pegadinha do teste).
+  // Dá pra usar um código próprio só se puser #algo no fim do link; sem isso, todos vão pra mesma sala.
+  let sala = (location.hash||"").replace(/^#/,"").replace(/[^A-Za-z0-9]/g,"").slice(0,20);
+  if(!sala){ sala = "gesticulaFestaTeste"; }   // fixa -> ninguém mais cai em sala diferente
+  $("link").value = location.origin + location.pathname;   // o link é só a página; todos abrem a mesma
+
+  $("copiar").onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(location.href); $("copiar").textContent="✅"; setTimeout(()=>$("copiar").textContent="📋 copiar",1500); }
+    catch(_){ window.prompt("Copie o link e mande pra galera:", location.href); }
+  };
+
+  let api = null;
+  $("entrar").onclick = ()=>{
+    if(api || typeof JitsiMeetExternalAPI === "undefined") { if(typeof JitsiMeetExternalAPI==="undefined") alert("não carregou o Jitsi — confere a internet e recarrega"); return; }
+    const souMimico = $("mimico").checked;
+    const nome = ($("nome").value||"").trim() || (souMimico ? "Mímico 🎭" : "Convidado");
+    $("setup").style.display = "none";
+    $("jitsi").style.display = "block";
+    api = new JitsiMeetExternalAPI("meet.jit.si", {
+      roomName: "gesticulaAudio_" + sala,
+      parentNode: $("jitsi"),
+      width: "100%", height: "100%",
+      userInfo: { displayName: nome },
+      configOverwrite: {
+        startAudioOnly: true,        // sala de ÁUDIO (sem vídeo)
+        startWithVideoMuted: true,
+        startWithAudioMuted: souMimico,   // o mímico entra mudo
+        prejoinPageEnabled: false,
+        disableDeepLinking: true,
+      },
+      interfaceConfigOverwrite: {
+        MOBILE_APP_PROMO: false,
+        TOOLBAR_BUTTONS: ["microphone","hangup","settings","raisehand","tileview"],
+      },
+    });
+    api.addEventListener("readyToClose", ()=>{ location.reload(); });
+  };
+</script>
+</body>
+</html>

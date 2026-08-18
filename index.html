@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe7da">
+<title>GESTICULA! — jogo de mímica com a sua câmera</title>
+<meta name="description" content="Mímica pela câmera, com amigos e família: um atua, a sala grita o palpite, e quem acerta atua a seguir. Precisa de câmera e microfone. Sala fechada — só entra quem você convidar.">
+<meta property="og:title" content="GESTICULA!">
+<meta property="og:description" content="Mímica pela câmera com amigos e família. Um atua, a sala grita o palpite, e quem acerta atua a seguir.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GESTICULA!">
+<meta property="og:url" content="https://gesticula.onrender.com/">
+<meta property="og:image" content="https://gesticula.onrender.com/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GESTICULA! — mímica com a sua câmera">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GESTICULA!">
+<meta name="twitter:description" content="Jogo de mímica com a sua câmera: um atua, o outro adivinha.">
+<meta name="twitter:image" content="https://gesticula.onrender.com/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<link rel="preload" href="fontes/Baloo2.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fontes/Nunito.woff" as="font" type="font/woff" crossorigin>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icones/apple-touch-180.png">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<div class="floaties" aria-hidden="true"><span>🎭</span><span>✨</span><span>💬</span><span>👏</span><span>🎭</span><span>🙌</span><span>🎬</span><span>🎤</span><span>🎭</span><span>💬</span><span>🎪</span><span>🎭</span><span>👏</span><span>🎵</span><span>🎭</span><span>🙌</span></div>
+<div class="app" style="max-width:720px; min-height:100dvh; justify-content:center; gap:22px;">
+
+  <div class="hero">
+    <div class="brand-mark" style="width:76px;height:76px;font-size:40px;transform:rotate(-6deg);margin-bottom:4px">🎭</div>
+    <div class="logo"><span class="wordmark viva" role="img" aria-label="GESTICULA!"><span class="l" style="--i:0;--rot:-6deg;font-size:1.14em">G</span><span class="l" style="--i:1;--rot:4deg;font-size:.92em">E</span><span class="l" style="--i:2;--rot:-3deg;font-size:1.05em">S</span><span class="l" style="--i:3;--rot:5deg;font-size:.88em">T</span><span class="l" style="--i:4;--rot:-2deg;font-size:1em">I</span><span class="l" style="--i:5;--rot:3deg;font-size:.95em">C</span><span class="l" style="--i:6;--rot:-5deg;font-size:1.1em">U</span><span class="l" style="--i:7;--rot:2deg;font-size:.9em">L</span><span class="l" style="--i:8;--rot:-4deg;font-size:1.12em">A</span><span class="l bang" style="--i:9;--rot:9deg;font-size:1.34em">!</span></span></div>
+    <div class="tag">Mímica pela câmera, com amigos e família: um atua, a sala grita o palpite, e quem acerta atua a seguir.</div>
+    <div class="hero-rec hidden" id="recordeLanding"></div>
+    <div class="hero-rec hidden" id="acertosLanding" style="background:var(--amarelo-tint);color:#8a6d2a"></div>
+  </div>
+
+  <!-- TUDO NUM PAINEL, como o Gartic faz. Antes a identidade, o botão e o aviso flutuavam soltos no
+       fundo, cada um com o seu respiro, e a página não tinha centro de gravidade. A .plate é a
+       mesma placa clara que o resto do app já usa — então isto não inventa estética nova, aplica a
+       que existe. O avatar virou o herói do painel (150px, e não 68): é a primeira decisão que a
+       pessoa toma, e no Gartic ele ocupa metade da coluna. -->
+  <div class="plate inicio">
+    <div class="inicio-tit">Antes de jogar</div>
+    <button type="button" class="eu-av grande" id="euAv" aria-label="trocar meu avatar" aria-expanded="false">
+      <span class="eu-av-em" id="euAvEm">🦊</span>
+      <span class="eu-av-lapis" aria-hidden="true">✏️</span>
+    </button>
+    <div class="eu-grade hidden" id="euGrade" role="listbox" aria-label="escolha seu avatar"></div>
+    <div class="eu-campos claro">
+      <div class="eu-linha">
+        <label class="eu-l" for="festaNick"><span class="ei" aria-hidden="true">👤</span>Nome</label>
+        <input type="text" id="festaNick" maxlength="16" spellcheck="false" autocomplete="off"
+               placeholder="como te chamam?" aria-label="seu nome">
+      </div>
+      <div class="eu-linha">
+        <label class="eu-l" for="euLang"><span class="ei" aria-hidden="true">💬</span>Idioma</label>
+        <!-- sem emoji de bandeira: no Windows o par de letras regionais não vira bandeira, aparece
+             literalmente "BR Português" na caixa. Texto puro renderiza igual em todo sistema. -->
+        <select id="euLang" aria-label="idioma das palavras nas salas que você criar">
+          <option value="pt">Português</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+    <div class="eu-nota">o idioma vale para as <b>palavras</b> das salas que você criar — entrando na sala de alguém, valem as escolhas de quem abriu</div>
+
+    <!-- duas ações lado a lado, como ROOMS/PLAY! do Gartic. Cada uma leva o RECADO no link: quem
+         clica em criar já cai com a sala aberta, quem clica em entrar já cai com o campo do código
+         focado. Um toque menos de cada lado, e o lobby continua funcionando sem parâmetro nenhum
+         (é por lá que entra quem chega de convite). -->
+    <div class="inicio-acoes">
+      <!-- rótulos curtos e do mesmo tamanho: "Tenho um código" quebrava em duas linhas na coluna de
+           197px e o par ficava torto. O ícone 🔑 e o formulário que abre em seguida já dizem que é
+           por código — o par ROOMS/PLAY! do Gartic é curto pelo mesmo motivo. -->
+      <a class="btn acao entrar" href="jogonet.html?entrar=1"><span class="bi" aria-hidden="true">🔑</span>Entrar</a>
+      <a class="btn acao criar" href="jogonet.html?criar=1"><span class="bi" aria-hidden="true">🎭</span>Criar sala</a>
+    </div>
+  </div>
+
+  <!-- "Jogar no mesmo PC" desceu pra linha das demos: é duas janelas na mesma máquina, ferramenta de
+       experimentar, e no menu principal competia com a única porta de entrada de verdade. Não foi
+       apagado — só saiu de onde confundia. -->
+  <div class="privacy" style="justify-content:center"><span class="lk">🔒</span><span>Jogo fechado, só com quem você convida. A imagem passa pelo nosso servidor pra chegar na sala e <b>não é gravada nem guardada</b>.</span></div>
+
+  <!-- instalar como app saiu de cima do painel: era um botão secundário ocupando o lugar mais nobre
+       da página, entre a promessa e a ação. Aqui ele continua achável e para de competir. -->
+  <button class="btn ghost hidden" id="instalarBtn" style="margin:0 auto">📲 Instalar como app</button>
+
+  <div class="foot">demos técnicas: <a href="jogo.html" style="color:var(--ink-soft);font-weight:800">mesmo PC</a> · <a href="recorte.html" style="color:var(--ink-soft);font-weight:800">recorte</a> · <a href="duo.html" style="color:var(--ink-soft);font-weight:800">vídeo entre janelas</a><br>fontes Baloo&nbsp;2 &amp; Nunito (OFL)</div>
+</div>
+<script src="chrome.js"></script>
+<script type="module">
+  // a tela inicial só precisa LIGAR o cartão: avatar, nome e idioma ficam guardados no aparelho e
+  // o jogo os lê quando você cria ou entra numa sala.
+  import { ligaCartaoEu } from "./eu.js";
+  ligaCartaoEu();
+</script>
+</body>
+</html>

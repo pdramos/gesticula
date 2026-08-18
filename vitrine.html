@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe7da">
+<title>GESTICULA! — vitrine da marca</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* vitrine da marca — página do DONO pra escolher variantes (não é o jogo).
+   Reusa fontes/tokens/botões do ui.css; só o layout da vitrine mora aqui. */
+/* o ui.css usa fundo ESCURO (o palco do jogo) com !important + vinheta (body::before/::after).
+   A vitrine é uma superfície CLARA (a marca "clay"). Sobrescreve os TRÊS (fundo + grão + vinheta). */
+html{ background:#e8dfce; }
+body{ background:linear-gradient(180deg,#efe7da 0%, #e8dfce 100%) fixed !important; min-height:100vh; color:var(--ink) !important; }
+body::before, body::after{ display:none !important; }   /* mata o grão e a vinheta escura do palco */
+.wrap{ max-width:1080px; margin:0 auto; padding:20px 16px 120px; }
+.v-head{ text-align:center; margin:8px 0 6px; }
+.v-head h1{ font-family:"Baloo 2"; font-weight:800; font-size:clamp(26px,5vw,40px); color:var(--ink); }
+.v-head h1 .bang{ color:var(--terra); }
+.v-head p{ color:var(--ink-soft); font-weight:700; max-width:640px; margin:8px auto 0; line-height:1.5; }
+.bg-toggle{ display:flex; gap:8px; justify-content:center; align-items:center; margin:14px 0 4px; }
+.bg-toggle .seg-label{ align-self:center; }
+
+.v-sec{ margin:26px 0 8px; }
+.v-sec > h2{ font-family:"Baloo 2"; font-weight:800; font-size:22px; color:var(--ink);
+  border-left:5px solid var(--teal); padding-left:10px; margin-bottom:4px; }
+.v-sec > .sub{ color:var(--ink-soft); font-size:14px; font-weight:700; padding-left:15px; margin-bottom:14px; }
+.v-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+
+.v-card{ background:var(--plate,#fff8ee); border-radius:16px; padding:14px; box-shadow:var(--sh-2,0 6px 18px rgba(46,58,78,.12));
+  border:2px solid transparent; display:flex; flex-direction:column; gap:12px; transition:border-color .15s, transform .1s; }
+.v-card.chosen{ border-color:var(--teal); }
+.v-preview{ border-radius:12px; height:170px; display:flex; align-items:center; justify-content:center;
+  overflow:hidden; position:relative; }
+/* fundo do preview: palco escuro (padrão, a cara aprovada) ou claro */
+body[data-bg="palco"] .v-preview{ background:radial-gradient(120% 100% at 50% 0%, #33304a 0%, #201d33 60%, #17142a 100%); }
+body[data-bg="claro"] .v-preview{ background:linear-gradient(180deg,#f6efe1,#eef7f3); }
+.v-preview svg, .v-preview img{ max-width:88%; max-height:88%; }
+.v-meta{ display:flex; flex-direction:column; gap:2px; }
+.v-meta b{ font-family:"Baloo 2"; font-weight:700; font-size:16px; color:var(--ink); }
+.v-meta span{ font-size:13px; color:var(--ink-soft); line-height:1.4; }
+.v-pick{ width:100%; }
+.v-card.chosen .v-pick{ background:linear-gradient(180deg,#37908f,var(--teal)); color:#fff; border-bottom-color:var(--teal-deep); }
+.v-empty{ color:var(--ink-faint); font-style:italic; font-size:14px; padding:10px 15px; }
+
+/* wordmark "atual" (logo em CSS de hoje) pro card baseline */
+.wm{ font-family:"Baloo 2"; font-weight:800; font-size:34px; letter-spacing:.5px; color:#fff6e9;
+  text-shadow:0 2px 0 rgba(0,0,0,.35); }
+.wm .bang{ color:var(--amarelo); }
+.mask-emoji{ font-size:96px; line-height:1; }
+/* mascotes (B3): 3 poses lado a lado dentro do card */
+.poses{ display:flex; gap:6px; align-items:flex-end; justify-content:center; width:100%; padding:0 6px; }
+.poses figure{ margin:0; flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.poses .pf{ width:100%; display:flex; justify-content:center; }
+.poses .pf svg{ width:100%; max-width:58px; height:auto; }
+.poses figcaption{ font-size:10px; font-weight:800; text-align:center; letter-spacing:.02em; }
+body[data-bg="palco"] .poses figcaption{ color:#e8e2d0; }
+body[data-bg="claro"] .poses figcaption{ color:var(--ink); }
+/* ícones (B5): mesmo ícone em 3 tamanhos pra provar legibilidade pequena */
+.icons{ display:flex; gap:14px; align-items:flex-end; justify-content:center; width:100%; flex-wrap:wrap; padding:0 6px; }
+.icons figure{ margin:0; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.icons .ic{ display:block; }
+.icons .ic svg{ width:100%; height:100%; display:block; }
+.icons figcaption{ font-size:10px; font-weight:800; text-align:center; }
+body[data-bg="palco"] .icons figcaption{ color:#e8e2d0; }
+body[data-bg="claro"] .icons figcaption{ color:var(--ink); }
+.ico-atual{ width:96px; height:96px; border-radius:24px; display:flex; align-items:center; justify-content:center;
+  font-size:60px; background:linear-gradient(160deg,#e77c66,var(--terra)); box-shadow:0 6px 16px rgba(0,0,0,.3); }
+
+/* barra de resumo fixa embaixo */
+.resumo{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--ink); color:#fff6e9;
+  padding:12px 16px; display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap;
+  box-shadow:0 -6px 20px rgba(0,0,0,.25); }
+.resumo .escolhas{ font-size:14px; font-weight:700; }
+.resumo .escolhas code{ background:rgba(255,255,255,.12); padding:2px 8px; border-radius:8px; margin:0 2px; }
+.resumo .none{ opacity:.7; font-style:italic; }
+@media (max-width:520px){ .v-grid{ grid-template-columns:1fr 1fr; } .v-preview{ height:130px; } .wm{ font-size:24px; } .mask-emoji{ font-size:64px; } }
+/* C9: telas bem estreitas (<=360px) — 1 coluna e menos padding, pra não estourar a 320px */
+@media (max-width:360px){ .wrap{ padding:16px 10px 110px; } .v-grid{ grid-template-columns:1fr; } }
+
+/* L2: demo INTERATIVA da celebração de acerto (o dono toca "▶" e sente a intensidade) */
+.celebra-cv{ position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+.celebra-stamp{ position:absolute; left:50%; top:33%; transform:translate(-50%,-50%); z-index:2;
+  font-family:"Baloo 2",sans-serif; font-weight:900; font-size:clamp(20px,5vw,28px); color:#fff6e9;
+  text-shadow:0 3px 0 rgba(0,0,0,.4); opacity:0; white-space:nowrap; pointer-events:none; }
+.celebra-stamp.go{ animation:celStamp .52s cubic-bezier(.2,.8,.3,1.25) both; }
+@keyframes celStamp{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(1.9) rotate(-8deg); } 55%{ opacity:1; } 100%{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-2.5deg); } }
+.v-preview.flash{ animation:celFlash .34s ease-out; }
+@keyframes celFlash{ 0%{ box-shadow:inset 0 0 0 2000px rgba(242,194,48,.5); } 100%{ box-shadow:inset 0 0 0 2000px transparent; } }
+.v-preview.shake{ animation:celShake .42s ease; }
+@keyframes celShake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-5px); } 40%{ transform:translateX(5px); } 60%{ transform:translateX(-3px); } 80%{ transform:translateX(3px); } }
+.celebra-play{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); z-index:3; }
+
+/* L3: comparador de paleta sonora — synth (audível) vs foley de boca (o dono grava) */
+.somboard{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-content:center; padding:10px; }
+.som-play{ font-family:"Baloo 2",sans-serif; font-weight:700; font-size:12px; color:#2e3a4e; background:#fff8ee;
+  border:2px solid rgba(46,58,78,.16); border-radius:999px; padding:5px 11px; cursor:pointer; box-shadow:0 2px 0 rgba(46,58,78,.14); }
+.som-play:hover{ border-color:var(--teal); } .som-play:active{ transform:translateY(1px); box-shadow:none; }
+.somfoley{ display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;
+  background:rgba(255,246,233,.94); border-radius:12px; padding:12px 14px; margin:8px; color:#2e3a4e; }
+.somfoley .ico{ font-size:36px; line-height:1; }
+.somfoley .t{ font-size:12.5px; line-height:1.4; color:#6b7280; }
+.somfoley .l{ font-size:12px; font-weight:800; color:#2e3a4e; }
+/* som precisa de mais altura que os previews fixos (7 botões / texto do foley) — cresce com o conteúdo */
+.v-card[data-cat="som"] .v-preview{ height:auto; min-height:140px; padding:6px; }
+
+/* ═══════════ NOVAS SEÇÕES: FUNDO 3D + TÍTULO VIVO (foco atual do dono) ═══════════ */
+/* -- FUNDO: os previews mostram o palco REAL do jogo com uma camada de profundidade sutil por cima -- */
+.v-card[data-cat="fundo"] .v-preview{ height:196px;
+  background:
+    radial-gradient(80% 55% at 50% -8%, rgba(242,194,48,.20), transparent 58%),
+    radial-gradient(50% 45% at 14% 12%, rgba(226,114,91,.15), transparent 60%),
+    radial-gradient(50% 45% at 88% 18%, rgba(42,127,127,.16), transparent 60%),
+    radial-gradient(130% 110% at 50% 0%, #3a2b57 0%, #251b3e 45%, #150f28 100%); }
+.fx{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+.fx .orb{ position:absolute; border-radius:50%; filter:blur(11px); mix-blend-mode:screen; will-change:transform; }
+.fx .ghost{ position:absolute; opacity:.11; filter:blur(.5px); transform:rotate(var(--r,0deg)); will-change:transform; }
+.fx .mote{ position:absolute; bottom:-6px; border-radius:50%;
+  background:radial-gradient(circle,#fff6df,rgba(242,194,48,.25) 60%,transparent 72%); }
+.fx-fore{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:2; }
+@keyframes fxDriftA{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(16px,-12px); } }
+@keyframes fxDriftB{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(-15px,10px) scale(1.08); } }
+@keyframes fxDriftC{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(9px,13px); } }
+@keyframes fxFloat{ 0%,100%{ transform:translateY(0) rotate(var(--r,0deg)); } 50%{ transform:translateY(-12px) rotate(var(--r,0deg)); } }
+@keyframes fxRise{ 0%{ transform:translateY(0); opacity:0; } 12%{ opacity:.65; } 100%{ transform:translateY(-150px); opacity:0; } }
+
+/* -- TÍTULO VIVO: wordmark com letras de tamanhos variados + movimento -- */
+.wmx{ font-family:"Baloo 2",system-ui,sans-serif; font-weight:800; font-size:34px; letter-spacing:.5px;
+  display:inline-flex; align-items:center; line-height:1; }
+.wmx .l{ display:inline-block; transform:rotate(var(--rot,0deg));
+  background:linear-gradient(180deg,#fff6df 0%,#ffd98a 52%,#f0a93e 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
+  filter:drop-shadow(0 2px 0 #7a3a1f) drop-shadow(0 5px 8px rgba(0,0,0,.5)); }
+.wmx .l.bang{ background:none; -webkit-text-fill-color:#ff6a4d; color:#ff6a4d;
+  filter:drop-shadow(0 2px 0 #8a2f1c) drop-shadow(0 5px 8px rgba(0,0,0,.5)); }
+/* 1) quique — onda: cada letra sobe/desce em cascata */
+.wmx.quique .l{ animation:wmWave 1.8s ease-in-out infinite; animation-delay:calc(var(--i,0)*.085s); }
+@keyframes wmWave{ 0%,58%,100%{ transform:translateY(0) rotate(var(--rot,0deg)); } 29%{ transform:translateY(-15px) rotate(var(--rot,0deg)); } }
+/* 2) gelatina — a palavra inteira faz squash & stretch */
+.wmx.gelatina{ animation:wmJelly 2.2s ease-in-out infinite; transform-origin:bottom center; }
+@keyframes wmJelly{ 0%,100%{ transform:scale(1,1); } 28%{ transform:scale(1.07,.9); } 46%{ transform:scale(.94,1.09); } 64%{ transform:scale(1.02,.98); } }
+/* 3) relevo — profundidade 3D + balanço de perspectiva; o ! pulsa */
+.wmx.relevo{ animation:wmTilt 3.6s ease-in-out infinite; }
+.wmx.relevo .l{ filter:drop-shadow(0 2px 0 #b5551f) drop-shadow(0 4px 0 #7a3a1f) drop-shadow(0 9px 11px rgba(0,0,0,.6)); }
+.wmx.relevo .l.bang{ filter:drop-shadow(0 2px 0 #a3311c) drop-shadow(0 4px 0 #7a1f10) drop-shadow(0 9px 11px rgba(0,0,0,.6)); animation:wmBang 1.2s ease-in-out infinite; }
+@keyframes wmTilt{ 0%,100%{ transform:perspective(520px) rotateY(-13deg) rotateX(5deg); } 50%{ transform:perspective(520px) rotateY(13deg) rotateX(-3deg); } }
+@keyframes wmBang{ 0%,100%{ transform:rotate(var(--rot,0deg)) scale(1); } 50%{ transform:rotate(var(--rot,0deg)) scale(1.2); } }
+@media (max-width:520px){ .wmx{ font-size:26px; } .v-card[data-cat="fundo"] .v-preview{ height:166px; } }
+@media (prefers-reduced-motion:reduce){ .fx *, .wmx, .wmx .l{ animation:none !important; } }
+</style>
+</head>
+<body data-bg="palco">
+<div class="wrap">
+  <header class="v-head">
+    <h1>GESTICULA<span class="bang">!</span> — vitrine da marca</h1>
+    <p>Escolha <b>uma variante de cada</b> categoria. De manhã, toque em <b>📋 Copiar resumo</b> lá embaixo e
+    cole no nosso chat — eu troco o visual do jogo pro que você escolher. O que já está no ar continua até você decidir.</p>
+    <div class="bg-toggle">
+      <span class="seg-label">Ver sobre:</span>
+      <div class="seg" id="segBg">
+        <button data-bg="palco" class="on">🌙 palco escuro</button>
+        <button data-bg="claro">☀️ fundo claro</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="secoes"><!-- seções renderizadas pelo JS --></div>
+</div>
+
+<div class="resumo">
+  <span class="escolhas" id="resumo"></span>
+  <button class="btn action small" id="btnCopiar">📋 Copiar resumo</button>
+</div>
+
+<script>
+// ------- mascotes (B3): construtores de pose. Cada função devolve o <svg> de UMA pose. -------
+const INK="#2e3a4e", CREME="#fff6e9", TERRA="#e2725b", TEAL="#2a7f7f", AMAR="#f2c230";
+function posesRow(fn){
+  const P=[["normal","neutro"],["feliz","acerto 🎉"],["confuso","erro ❓"]];
+  return '<div class="poses">'+P.map(([p,l])=>'<figure><span class="pf">'+fn(p)+'</span><figcaption>'+l+'</figcaption></figure>').join('')+'</div>';
+}
+// A) máscara ÚNICA expressiva (creme + contorno ink -> lê no escuro e no claro)
+function unica(pose){
+  const tab=`<path d="M42 8 c6 0 9 5 8 11 c-5 -3 -11 -3 -16 0 c-1 -6 2 -11 8 -11Z" fill="${TERRA}"/>`;
+  const face=`<path d="M42 16 c15 0 24 12 24 29 c0 21 -12 35 -24 35 c-12 0 -24 -14 -24 -35 c0 -17 9 -29 24 -29Z" fill="${CREME}" stroke="${INK}" stroke-width="3"/>`;
+  const cheeks=`<circle cx="27" cy="53" r="4" fill="${AMAR}" opacity=".35"/><circle cx="57" cy="53" r="4" fill="${AMAR}" opacity=".35"/>`;
+  let eyes,mouth,ex="";
+  if(pose==="normal"){
+    eyes=`<circle cx="33" cy="44" r="3.4" fill="${INK}"/><circle cx="51" cy="44" r="3.4" fill="${INK}"/>`;
+    mouth=`<path d="M32 60 q10 7 20 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  } else if(pose==="feliz"){
+    eyes=`<path d="M29 46 q4 -6 8 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M47 46 q4 -6 8 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+    mouth=`<path d="M30 57 q12 15 24 0 q-12 4 -24 0Z" fill="${TERRA}" stroke="${INK}" stroke-width="2.5"/>`;
+    ex=`<g fill="${AMAR}"><circle cx="15" cy="22" r="2.6"/><circle cx="69" cy="20" r="2.6"/><circle cx="71" cy="46" r="2.2"/></g><path d="M13 32 l3 -6 3 6" stroke="${TEAL}" stroke-width="2" fill="none"/>`;
+  } else {
+    eyes=`<circle cx="33" cy="46" r="3.2" fill="${INK}"/><path d="M46 46 q5 -1 9 -1" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M46 37 q5 -4 10 -1" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M33 61 q6 -5 11 1 q4 4 8 -1" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+    ex=`<text x="63" y="27" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="22" fill="${TEAL}">?</text>`;
+  }
+  return `<svg viewBox="0 0 84 92" xmlns="http://www.w3.org/2000/svg">${tab}${face}${cheeks}${eyes}${mouth}${ex}</svg>`;
+}
+// B) DUPLA comédia+tragédia com bracinhos
+function miniMask(cx, cor, boca){
+  const cy=42, rx=15, ry=19;
+  const face=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${CREME}" stroke="${INK}" stroke-width="2.5"/>`;
+  const tab=`<path d="M${cx-6} ${cy-ry-1} q6 -6 12 0 q-6 3 -12 0Z" fill="${cor}"/>`;
+  const eyes=`<circle cx="${cx-5}" cy="${cy-4}" r="2.2" fill="${INK}"/><circle cx="${cx+5}" cy="${cy-4}" r="2.2" fill="${INK}"/>`;
+  let m;
+  if(boca==="smile") m=`<path d="M${cx-6} ${cy+6} q6 6 12 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+  else if(boca==="frown") m=`<path d="M${cx-6} ${cy+10} q6 -6 12 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+  else if(boca==="o") m=`<circle cx="${cx}" cy="${cy+7}" r="3.2" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+  else m=`<path d="M${cx-6} ${cy+7} q3 -4 6 0 q3 4 6 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+  return face+tab+eyes+m;
+}
+function dupla(pose){
+  let arms,ex="",bocaL,bocaR;
+  if(pose==="normal"){ bocaL="smile"; bocaR="frown"; arms=`<path d="M15 58 q-5 6 -2 13 M69 58 q5 6 2 13" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`; }
+  else if(pose==="feliz"){ bocaL="smile"; bocaR="smile"; arms=`<path d="M15 56 l-6 -11 M69 56 l6 -11" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`; ex=`<g fill="${AMAR}"><circle cx="11" cy="16" r="2.4"/><circle cx="73" cy="14" r="2.4"/></g><circle cx="42" cy="9" r="2" fill="${TEAL}"/>`; }
+  else { bocaL="o"; bocaR="wavy"; arms=`<path d="M15 58 q-6 -3 -5 -11 M69 58 q6 -3 5 -11" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`; ex=`<text x="42" y="18" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="20" fill="${AMAR}">?</text>`; }
+  const legs=`<path d="M24 61 l0 10 M32 61 l0 10 M52 61 l0 10 M60 61 l0 10" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 84 84" xmlns="http://www.w3.org/2000/svg">${arms}${legs}${miniMask(28,TERRA,bocaL)}${miniMask(56,TEAL,bocaR)}${ex}</svg>`;
+}
+// C) MÍMICO de boina e luvas
+function mimico(pose){
+  const shirt=`<path d="M30 52 q12 8 24 0 l3 22 q-15 6 -30 0Z" fill="${CREME}" stroke="${INK}" stroke-width="2.5"/><path d="M29 60 h26 M30 67 h24" stroke="${TERRA}" stroke-width="2.5"/>`;
+  const head=`<circle cx="42" cy="34" r="18" fill="${CREME}" stroke="${INK}" stroke-width="2.5"/>`;
+  const beret=`<path d="M25 27 q17 -15 34 0 q-6 4 -17 4 q-11 0 -17 -4Z" fill="${TEAL}"/><circle cx="42" cy="14" r="2.6" fill="${TEAL}"/>`;
+  const eyes=`<circle cx="36" cy="33" r="2.4" fill="${INK}"/><circle cx="48" cy="33" r="2.4" fill="${INK}"/>`;
+  let mouth,hands,ex="";
+  if(pose==="normal"){ mouth=`<path d="M38 41 q4 3 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+    hands=`<circle cx="23" cy="60" r="5" fill="${CREME}" stroke="${INK}" stroke-width="2"/><circle cx="61" cy="60" r="5" fill="${CREME}" stroke="${INK}" stroke-width="2"/>`; }
+  else if(pose==="feliz"){ mouth=`<path d="M37 40 q5 6 10 0 q-5 3 -10 0Z" fill="${TERRA}" stroke="${INK}" stroke-width="1.5"/>`;
+    hands=`<circle cx="21" cy="45" r="5" fill="${CREME}" stroke="${INK}" stroke-width="2"/><circle cx="63" cy="45" r="5" fill="${CREME}" stroke="${INK}" stroke-width="2"/>`;
+    ex=`<g fill="${AMAR}"><circle cx="13" cy="28" r="2.4"/><circle cx="71" cy="26" r="2.4"/></g>`; }
+  else { mouth=`<path d="M38 42 q4 -3 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+    hands=`<circle cx="53" cy="23" r="5" fill="${CREME}" stroke="${INK}" stroke-width="2"/><circle cx="61" cy="60" r="5" fill="${CREME}" stroke="${INK}" stroke-width="2"/>`;
+    ex=`<text x="64" y="24" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="20" fill="${AMAR}">?</text>`; }
+  return `<svg viewBox="0 0 84 84" xmlns="http://www.w3.org/2000/svg">${shirt}${head}${beret}${eyes}${mouth}${hands}${ex}</svg>`;
+}
+// D) ESTRELA de espetáculo com carinha (L5)
+function estrela(pose){
+  const cx=42, cy=42, R=30, r=13;
+  let pts=''; for(let i=0;i<10;i++){ const ang=-Math.PI/2 + i*Math.PI/5, rad=i%2?r:R; pts+=(i?'L':'M')+(cx+Math.cos(ang)*rad).toFixed(1)+' '+(cy+Math.sin(ang)*rad).toFixed(1); } pts+='Z';
+  const star=`<path d="${pts}" fill="${AMAR}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const cheeks=`<circle cx="31" cy="46" r="3" fill="${TERRA}" opacity=".5"/><circle cx="53" cy="46" r="3" fill="${TERRA}" opacity=".5"/>`;
+  let eyes,mouth,ex="";
+  if(pose==="normal"){ eyes=`<circle cx="36" cy="40" r="2.6" fill="${INK}"/><circle cx="48" cy="40" r="2.6" fill="${INK}"/>`;
+    mouth=`<path d="M37 47 q5 4 10 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`; }
+  else if(pose==="feliz"){ eyes=`<path d="M33 41 q3 -5 6 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M45 41 q3 -5 6 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M35 46 q7 8 14 0 q-7 3 -14 0Z" fill="${TERRA}" stroke="${INK}" stroke-width="2"/>`;
+    ex=`<g fill="${TEAL}"><circle cx="10" cy="16" r="2"/><circle cx="74" cy="14" r="2"/></g>`; }
+  else { eyes=`<circle cx="36" cy="41" r="2.4" fill="${INK}"/><path d="M45 40 q4 -1 7 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M37 48 q5 -4 10 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+    ex=`<text x="60" y="24" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="18" fill="${TEAL}">?</text>`; }
+  return `<svg viewBox="0 0 84 84" xmlns="http://www.w3.org/2000/svg">${star}${cheeks}${eyes}${mouth}${ex}</svg>`;
+}
+
+// ------- ícones (B5): mesmo <svg> (viewBox 100x100, tile full-bleed, símbolo na zona segura central) em 3 tamanhos -------
+function iconRow(fn){
+  const svg=fn(); const sizes=[[84,"512 maskable"],[44,"apple 180"],[32,"favicon 32"]];
+  return '<div class="icons">'+sizes.map(([px,l])=>`<figure><span class="ic" style="width:${px}px;height:${px}px">${svg}</span><figcaption>${l}</figcaption></figure>`).join('')+'</div>';
+}
+function iconeDupla(){ return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="24" fill="#e2725b"/>
+  <g transform="translate(38 54) rotate(-8)"><ellipse rx="18" ry="23" fill="#f0e2c9" stroke="#7a3a2a" stroke-width="2"/>
+    <circle cx="-6" cy="-4" r="2.6" fill="#3a2b2b"/><circle cx="6" cy="-4" r="2.6" fill="#3a2b2b"/>
+    <path d="M-7 11 q7 -6 14 0" fill="none" stroke="#3a2b2b" stroke-width="3" stroke-linecap="round"/></g>
+  <g transform="translate(62 50) rotate(8)"><ellipse rx="19" ry="24" fill="#fff6e9" stroke="#7a3a2a" stroke-width="2"/>
+    <circle cx="-6" cy="-4" r="2.8" fill="#2e3a4e"/><circle cx="6" cy="-4" r="2.8" fill="#2e3a4e"/>
+    <path d="M-8 9 q8 8 16 0" fill="none" stroke="#2e3a4e" stroke-width="3" stroke-linecap="round"/></g>
+</svg>`; }
+function iconeUnica(){ return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="24" fill="#2a7f7f"/>
+  <path d="M50 18 c19 0 30 15 30 34 c0 25 -15 40 -30 40 c-15 0 -30 -15 -30 -40 c0 -19 11 -34 30 -34Z" fill="#fff6e9" stroke="#12403f" stroke-width="2.5"/>
+  <circle cx="30" cy="58" r="5" fill="#f2c230" opacity=".5"/><circle cx="70" cy="58" r="5" fill="#f2c230" opacity=".5"/>
+  <circle cx="38" cy="46" r="4.5" fill="#12403f"/><circle cx="62" cy="46" r="4.5" fill="#12403f"/>
+  <path d="M36 64 q14 12 28 0" fill="none" stroke="#12403f" stroke-width="4" stroke-linecap="round"/>
+</svg>`; }
+function iconeBang(){ return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="24" fill="#251b3e"/>
+  <circle cx="50" cy="44" r="30" fill="#f2c230" opacity=".16"/>
+  <path d="M43 24 h14 l-3 38 h-8 Z" fill="#f2c230"/>
+  <circle cx="50" cy="74" r="8" fill="#f2c230"/>
+</svg>`; }
+
+// ------- configuração das variantes (cada ciclo do bloco B ACRESCENTA aqui) -------
+// cada variante: { id, nome, nota, html }  — html é conteúdo do PRÓPRIO autor (SVG/HTML estático), sem dado externo.
+// ------- FUNDO 3D (previews) + TÍTULO VIVO: construtores -------
+function orb(x,y,d,color,anim,dur){
+  return `<span class="orb" style="left:${x}%;top:${y}%;width:${d}px;height:${d}px;background:radial-gradient(circle at 34% 30%,${color},transparent 70%);animation:${anim} ${dur}s ease-in-out infinite"></span>`;
+}
+function ghost(g,x,y,size,rot,dur){
+  return `<span class="ghost" style="left:${x}%;top:${y}%;font-size:${size}px;--r:${rot}deg;animation:fxFloat ${dur}s ease-in-out infinite">${g}</span>`;
+}
+function dust(n){ let s=''; for(let i=0;i<n;i++){ const x=(6+Math.random()*88).toFixed(1), d=(2+Math.random()*3).toFixed(1), dur=(9+Math.random()*8).toFixed(1), delay=(-Math.random()*11).toFixed(1);
+  s+=`<span class="mote" style="left:${x}%;width:${d}px;height:${d}px;animation:fxRise ${dur}s linear infinite;animation-delay:${delay}s"></span>`; } return s; }
+const FX_FORE = '<span class="fx-fore"><span class="wm" style="font-size:26px">GESTICULA<span class="bang">!</span></span></span>';
+function fundoFX(kind){
+  let inner='';
+  if(kind==='bolhas') inner = orb(12,22,120,'rgba(226,114,91,.55)','fxDriftA',20)+orb(68,50,150,'rgba(42,127,127,.5)','fxDriftB',26)+orb(44,-8,120,'rgba(242,194,48,.45)','fxDriftC',22);
+  else if(kind==='fantasmas') inner = ghost('🎭',9,14,120,-8,16)+ghost('💬',64,40,92,7,20)+ghost('👏',40,58,80,-5,18);
+  else if(kind==='poeira') inner = orb(50,-10,160,'rgba(242,194,48,.3)','fxDriftC',24)+dust(16);
+  else inner = orb(14,24,118,'rgba(226,114,91,.48)','fxDriftA',22)+orb(72,50,130,'rgba(42,127,127,.46)','fxDriftB',26)+ghost('🎭',52,8,88,-6,18)+dust(7);
+  return `<span class="fx">${inner}</span>`+FX_FORE;
+}
+const WM_SIZE=[1.14,.92,1.05,.88,1.0,.95,1.1,.9,1.12,1.34], WM_ROT=[-6,4,-3,5,-2,3,-5,2,-4,9];
+function wordmark(motion){
+  return '<span class="wmx '+motion+'">'+"GESTICULA!".split("").map((ch,i)=>{
+    const bang = ch==="!";
+    return '<span class="l'+(bang?' bang':'')+'" style="--i:'+i+';--rot:'+WM_ROT[i]+'deg;font-size:'+WM_SIZE[i]+'em">'+ch+'</span>';
+  }).join('')+'</span>';
+}
+
+const VARIANTES = {
+  fundo: {
+    titulo: "Fundo do palco — profundidade 3D sutil",
+    sub: "formas “meio invisíveis” se movendo bem devagar atrás de tudo, pro roxo não ficar chapado. (a paleta continua a mesma; a intensidade dá pra afinar depois.)",
+    itens: [
+      { id:"atual", nome:"Liso (hoje)", nota:"o que está no ar — só o gradiente roxo + grão + vinheta. Bonito, mas sem volume.",
+        html:`<span class="fx"></span>`+FX_FORE },
+      { id:"bolhas", nome:"Esferas 3D", nota:"orbes grandes e desfocados (terracota/teal/ouro) flutuando devagar. O jeito mais “3D”, sem tema.", html: fundoFX("bolhas") },
+      { id:"fantasmas", nome:"Máscaras fantasma", nota:"🎭, balões e mãos gigantes e apagadíssimos, à deriva. Conta que é mímica no subconsciente.", html: fundoFX("fantasmas") },
+      { id:"poeira", nome:"Poeira de palco", nota:"partículas de luz subindo devagar, tipo poeira no holofote. Atmosférico e bem discreto.", html: fundoFX("poeira") },
+      { id:"mix", nome:"Névoa + máscara (recomendada)", nota:"duas esferas suaves + uma máscara fantasma + um respingo de poeira. Volume e tema equilibrados.", html: fundoFX("mix") },
+    ],
+  },
+  titulo: {
+    titulo: "Título — animação & vida (as letras se mexem)",
+    sub: "como o GESTICULA! ganha movimento e letras de tamanhos diferentes. (a FORMA do logo — selo, neon, colagem — é a seção “Logo / wordmark” mais abaixo.)",
+    itens: [
+      { id:"atual", nome:"Parado (hoje)", nota:"o que está no ar — todas as letras do mesmo tamanho, sem movimento.",
+        html:`<span class="wm">GESTICULA<span class="bang">!</span></span>` },
+      { id:"quique", nome:"Quique em onda", nota:"letras de tamanhos variados sobem e descem em cascata, sem parar. Cara de party game.", html: wordmark("quique") },
+      { id:"gelatina", nome:"Gelatina", nota:"a palavra inteira “espreme e estica” tipo geleia, num loop macio. Divertida e boba.", html: wordmark("gelatina") },
+      { id:"relevo", nome:"Relevo 3D", nota:"letras com profundidade empilhada que giram levemente em perspectiva; o “!” pulsa. Mais “premium”.", html: wordmark("relevo") },
+    ],
+  },
+  logo: {
+    titulo: "Logo / wordmark",
+    sub: "como o nome GESTICULA! aparece no topo, no convite e no compartilhamento.",
+    itens: [
+      { id:"atual", nome:"Atual (CSS)", nota:"o que está no ar hoje — texto com relevo, ! dourado.",
+        html:`<span class="wm">GESTICULA<span class="bang">!</span></span>` },
+      { id:"redondo", nome:"Redondo divertido", nota:"selo arredondado terracota, letra gorda creme, ! amarelo. Cara de festa, acolhedor.",
+        html:`<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GESTICULA!">
+          <rect x="8" y="22" width="344" height="76" rx="38" fill="#e2725b" stroke="#bf5540" stroke-width="5"/>
+          <text x="180" y="75" text-anchor="middle" textLength="300" lengthAdjust="spacingAndGlyphs" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="44" fill="#fff6e9">GESTICULA<tspan fill="#f2c230">!</tspan></text>
+        </svg>` },
+      { id:"colagem", nome:"Colagem teatral", nota:"cada letra numa cor da paleta sobre tira de papel — recorte de teatro.",
+        html:`<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GESTICULA!">
+          <rect x="12" y="28" width="336" height="66" rx="12" fill="#fff6e9" transform="rotate(-1.4 180 60)"/>
+          <text x="180" y="80" text-anchor="middle" textLength="312" lengthAdjust="spacingAndGlyphs" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="42">
+            <tspan fill="#e2725b">G</tspan><tspan fill="#2a7f7f">E</tspan><tspan fill="#cf9c14">S</tspan><tspan fill="#2e3a4e">T</tspan><tspan fill="#e2725b">I</tspan><tspan fill="#2a7f7f">C</tspan><tspan fill="#cf9c14">U</tspan><tspan fill="#2e3a4e">L</tspan><tspan fill="#e2725b">A</tspan><tspan fill="#f2c230" font-size="52">!</tspan>
+          </text>
+        </svg>` },
+      { id:"neon", nome:"Neon de palco", nota:"letreiro de neon: tubo teal brilhante, ! âmbar. Vibe de palco à noite.",
+        html:`<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GESTICULA!">
+          <defs><filter id="b2neon" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter></defs>
+          <text x="180" y="74" text-anchor="middle" textLength="308" lengthAdjust="spacingAndGlyphs" filter="url(#b2neon)" fill="none" stroke="#39e0c7" stroke-width="2.4" stroke-linejoin="round" font-family="'Baloo 2',system-ui,sans-serif" font-weight="700" font-size="44">GESTICULA<tspan stroke="#ffd94a">!</tspan></text>
+        </svg>` },
+      { id:"marquee", nome:"Letreiro de lâmpadas", nota:"placa de teatro com lampadinhas âmbar na moldura — marquise de espetáculo. Festivo e inconfundível.",
+        html:`<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GESTICULA!">
+          <rect x="12" y="26" width="336" height="68" rx="16" fill="#251b3e" stroke="#4a3a6a" stroke-width="3"/>
+          ${(()=>{ let b=''; for(let i=0;i<12;i++){ const x=(26+i*29).toFixed(1); b+=`<circle cx="${x}" cy="26" r="3.6" fill="#ffd94a"/><circle cx="${x}" cy="94" r="3.6" fill="#ffd94a"/>`; } return b; })()}
+          <text x="180" y="74" text-anchor="middle" textLength="286" lengthAdjust="spacingAndGlyphs" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="40" fill="#fff6e9">GESTICULA<tspan fill="#ffd94a">!</tspan></text>
+        </svg>` },
+    ],
+  },
+  mascote: {
+    titulo: "Mascote",
+    sub: "o personagem da marca (aparece em telas vazias, acerto, erro, carregando).",
+    itens: [
+      { id:"atual", nome:"Máscaras (emoji)", nota:"as máscaras de teatro como estão hoje.",
+        html:`<span class="mask-emoji">🎭</span>` },
+      { id:"dupla", nome:"Dupla de máscaras", nota:"comédia + tragédia viram uma dupla com bracinhos/perninhas.", html: posesRow(dupla) },
+      { id:"unica", nome:"Máscara expressiva", nota:"uma máscara só, bem expressiva (a mais simples/forte).", html: posesRow(unica) },
+      { id:"mimico", nome:"Mímico de boina", nota:"um mímico estilizado de boina teal e luvas.", html: posesRow(mimico) },
+      { id:"estrela", nome:"Estrelinha", nota:"uma estrela dourada com carinha — símbolo universal de “show/espetáculo”, alegre e legível em qualquer tamanho.", html: posesRow(estrela) },
+    ],
+  },
+  icone: {
+    titulo: "Ícone do app / favicon",
+    sub: "o quadradinho que vira atalho na tela do celular e aba do navegador.",
+    itens: [
+      { id:"atual", nome:"Atual (tile terracota)", nota:"máscara no tile terracota arredondado.",
+        html:`<span class="ico-atual">🎭</span>` },
+      { id:"dupla", nome:"Dupla no tile", nota:"comédia + tragédia sobrepostas no tile terracota. Coerente com o mascote 'dupla'.", html: iconRow(iconeDupla) },
+      { id:"unica", nome:"Máscara bold", nota:"uma máscara grande em tile teal — a mais legível a 32px.", html: iconRow(iconeUnica) },
+      { id:"bang", nome:"Bang “!”", nota:"o “!” dourado no tile escuro — o mais icônico e forte no favicon. Casa com o logo.", html: iconRow(iconeBang) },
+    ],
+  },
+  balao: {
+    titulo: "Balão da “zoeira” (G3)",
+    sub: "o balão que estoura na tela do MÍMICO quando o adivinhador erra o palpite. Exemplo: “girafa?”.",
+    itens: [
+      { id:"atual", nome:"Quadrinho branco (no jogo)", nota:"o que está no ar hoje — balão branco, contorno grosso ink e sombra dura. Cara de HQ.",
+        html:`<span style="display:inline-block;position:relative;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;line-height:1.08;color:#2e3a4e;background:#fff;border:4px solid #2e3a4e;border-radius:22px;padding:.24em .62em;box-shadow:0 8px 0 rgba(46,58,78,.22)">girafa?<span style="position:absolute;left:26px;bottom:-15px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid #2e3a4e"></span></span>` },
+      { id:"adesivo", nome:"Adesivo colorido", nota:"sticker terracota com contorno creme (die-cut), levemente torto. Mais pop e alto-astral.",
+        html:`<span style="display:inline-block;position:relative;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;line-height:1.08;color:#fff6e9;background:#e2725b;border:5px solid #fff6e9;border-radius:16px;padding:.26em .64em;transform:rotate(-3deg);box-shadow:0 4px 0 rgba(0,0,0,.18),0 12px 22px -6px rgba(226,114,91,.55)">girafa?</span>` },
+      { id:"manuscrito", nome:"Manuscrito", nota:"bilhete rasurado: letra de mão, papel creme e um risquinho terracota embaixo. Íntimo, de brincadeira. (se escolher, embutimos uma fonte de mão de verdade.)",
+        html:`<span style="display:inline-block;position:relative;font-family:'Marker Felt','Chalkboard SE','Comic Sans MS',cursive;font-weight:700;font-size:32px;line-height:1.12;color:#2e3a4e;background:#fff6e9;border:2px solid rgba(46,58,78,.14);border-radius:10px;padding:.22em .55em;transform:rotate(-1.6deg);box-shadow:0 3px 10px rgba(46,58,78,.2)">girafa?<span style="display:block;height:3px;margin-top:3px;background:#e2725b;border-radius:3px;transform:rotate(-.7deg)"></span></span>` },
+    ],
+  },
+  celebra: {
+    titulo: "Celebração do acerto",
+    sub: "o “ta-dá” quando o adivinhador acerta (carimbo + confete + flash). Toque em ▶ pra SENTIR cada nível — é sobre energia/movimento (o som é o item separado L3).",
+    itens: [
+      { id:"discreto", nome:"Discreto", nota:"só um carimbo suave da palavra. Sem confete, sem flash. Elegante, não interrompe.",
+        html:`<canvas class="celebra-cv"></canvas><div class="celebra-stamp">✅ CERTO!</div><button class="btn small celebra-play" data-level="discreto">▶ tocar</button>` },
+      { id:"medio", nome:"Médio (no jogo)", nota:"o que está no ar hoje — carimbo + flash dourado + um burst de ~26 confetes. Comemora sem exagerar.",
+        html:`<canvas class="celebra-cv"></canvas><div class="celebra-stamp">✅ CERTO!</div><button class="btn small celebra-play" data-level="medio">▶ tocar</button>` },
+      { id:"festa", nome:"Festa", nota:"tudo no talo: ~70 confetes, flash forte e um tremidinha da tela. Vibe de gol — bom pra grupo animado.",
+        html:`<canvas class="celebra-cv"></canvas><div class="celebra-stamp">✅ CERTO!</div><button class="btn small celebra-play" data-level="festa">▶ tocar</button>` },
+    ],
+  },
+  som: {
+    titulo: "Paleta sonora",
+    sub: "os efeitos de som do jogo. Toque nos ▶ pra ouvir o synth atual; o “foley de boca” é a alternativa que VOCÊ grava (eu monto o comparador, você manda os clipes).",
+    itens: [
+      { id:"synth", nome:"Synth atual (no jogo)", nota:"sons sintetizados na hora (Web Audio, sem arquivo). Toque em cada um pra ouvir o que está no ar hoje.",
+        html:`<div class="somboard">`+
+          [["acerto","🎉 acerto"],["combo","🔥 combo"],["podio","🏆 pódio"],["valendo","🟢 valendo"],["contagem","⏱ contagem"],["revela","🎬 revela"],["erro","❌ erro"]]
+            .map(([c,l])=>`<button class="som-play" data-cue="${c}">${l}</button>`).join('')+
+          `</div>` },
+      { id:"foley", nome:"Foley de boca", nota:"os mesmos momentos, mas com a SUA boca (tá-dá, trombone, “tic”…). Mais humano e engraçado, cara de festa caseira. Você grava clipes curtos e me manda — aí eu troco.",
+        html:`<div class="somfoley"><div class="ico">🎙️</div><div class="t">sons feitos com a boca — você grava e me manda um clipe curto de cada:</div><div class="l">🎉 “tá-dá!” · 🔥 combo subindo · 🏆 fanfarra · 🟢 “já!” · ⏱ “tic” · ❌ “buááá”</div></div>` },
+    ],
+  },
+};
+
+const $ = (s)=>document.querySelector(s);
+const CHAVE = "gest_marca";
+function carrega(){ try{ const o=JSON.parse(localStorage.getItem(CHAVE)||"{}"); return (o && typeof o==="object") ? o : {}; }catch(_){ return {}; } }  // guarda: "null"/valor não-objeto no storage não pode zerar o render (revisão bloco B)
+function salva(o){ try{ localStorage.setItem(CHAVE, JSON.stringify(o)); }catch(_){} }
+let escolhas = carrega();
+
+function render(){
+  const host = $("#secoes"); host.innerHTML="";
+  for(const cat of Object.keys(VARIANTES)){
+    const def = VARIANTES[cat];
+    const sec = document.createElement("section"); sec.className="v-sec";
+    const h = document.createElement("h2"); h.textContent = def.titulo; sec.appendChild(h);
+    const sub = document.createElement("div"); sub.className="sub"; sub.textContent = def.sub; sec.appendChild(sub);
+    const grid = document.createElement("div"); grid.className="v-grid";
+    if(def.itens.length<=1){
+      const nota = document.createElement("div"); nota.className="v-empty";
+      nota.textContent = "as variantes novas entram aqui nos próximos passos da noite — por enquanto, só o atual.";
+      // ainda mostra o(s) item(ns) que existem abaixo
+      sec.appendChild(nota);
+    }
+    for(const it of def.itens){
+      const card = document.createElement("div"); card.className="v-card"; card.dataset.cat=cat; card.dataset.id=it.id;
+      if(escolhas[cat]===it.id) card.classList.add("chosen");
+      const pv = document.createElement("div"); pv.className="v-preview"; pv.innerHTML = it.html; card.appendChild(pv);
+      const meta = document.createElement("div"); meta.className="v-meta";
+      const b=document.createElement("b"); b.textContent=it.nome; const s=document.createElement("span"); s.textContent=it.nota||"";
+      meta.appendChild(b); meta.appendChild(s); card.appendChild(meta);
+      const btn = document.createElement("button"); btn.className="btn v-pick";
+      btn.textContent = escolhas[cat]===it.id ? "✓ escolhida" : "escolher esta";
+      btn.onclick = ()=>{ escolhas[cat]=it.id; salva(escolhas); render(); atualizaResumo(); };
+      card.appendChild(btn);
+      grid.appendChild(card);
+    }
+    sec.appendChild(grid); host.appendChild(sec);
+  }
+}
+function atualizaResumo(){
+  const el = $("#resumo"); const cats = Object.keys(VARIANTES);
+  const feitas = cats.filter(c=>escolhas[c]);
+  if(!feitas.length){ el.innerHTML = '<span class="none">nenhuma escolha ainda — toque em “escolher esta” num card.</span>'; return; }
+  el.innerHTML = "suas escolhas: " + cats.map(c=> escolhas[c] ? c+": <code>"+escolhas[c]+"</code>" : c+": <code>—</code>").join("  ");
+}
+function textoResumo(){
+  const cats = Object.keys(VARIANTES);
+  return "MARCA GESTICULA — escolhas da vitrine:\n" + cats.map(c=> "• "+c+": "+(escolhas[c]||"(não escolhido)")).join("\n");
+}
+$("#btnCopiar").onclick = async ()=>{
+  const t = textoResumo();
+  try{ await navigator.clipboard.writeText(t); $("#btnCopiar").textContent="✅ copiado! cola no chat"; setTimeout(()=>$("#btnCopiar").textContent="📋 Copiar resumo",1800); }
+  catch(_){ window.prompt("Copie e cole no chat:", t); }
+};
+// alterna o fundo dos previews (palco escuro / claro)
+$("#segBg").onclick = (e)=>{ const b=e.target.closest("button"); if(!b) return;
+  document.body.dataset.bg = b.dataset.bg; [...e.currentTarget.children].forEach(x=>x.classList.toggle("on", x===b)); };
+
+// L2: demo da celebração — mesma física do confeteBurst do jogo (estoura do centro, cai, some), por card.
+const CEL_NIVEIS = {
+  discreto: { n:0,  flash:false, shake:false },
+  medio:    { n:26, flash:true,  shake:false },
+  festa:    { n:72, flash:true,  shake:true  },
+};
+function celebraConfete(cv, n){
+  const W=cv.width=cv.clientWidth||300, H=cv.height=cv.clientHeight||170;
+  const cx=cv.getContext("2d"); const cols=["#e2725b","#2a7f7f","#f2c230","#fff6e9"];
+  const ox=W/2, oy=H*0.42;
+  const P=Array.from({length:n},()=>{ const a=Math.random()*6.283, sp=3+Math.random()*5;
+    return { x:ox, y:oy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-2, r:4+Math.random()*5, rot:Math.random()*6.28, vr:(Math.random()-.5)*.4, c:cols[(Math.random()*cols.length)|0] }; });
+  let t0=null; if(cv._raf) cancelAnimationFrame(cv._raf);
+  function frame(ts){ if(t0===null) t0=ts; const el=ts-t0; cx.clearRect(0,0,W,H);
+    for(const p of P){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.14; p.vx*=0.99; p.rot+=p.vr;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.globalAlpha=Math.max(0,1-el/850); cx.fillStyle=p.c; cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.4); cx.restore(); }
+    if(el<900){ cv._raf=requestAnimationFrame(frame); } else { cx.clearRect(0,0,W,H); cv._raf=null; } }
+  cv._raf=requestAnimationFrame(frame);
+}
+function tocaCelebra(level, box){
+  if(!box) return; const cfg=CEL_NIVEIS[level]||CEL_NIVEIS.medio;
+  const red = (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || document.body.classList.contains("sem-anim");
+  const stamp=box.querySelector(".celebra-stamp"), cv=box.querySelector(".celebra-cv");
+  if(stamp){ stamp.classList.remove("go"); void stamp.offsetWidth; stamp.classList.add("go"); }   // carimbo sempre (no reduced-motion o CSS desliga a anim, texto fica)
+  if(red) return;   // reduced-motion / modo calmo: só o carimbo, sem confete/flash/shake
+  if(cfg.flash){ box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); }
+  if(cfg.shake){ box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); }
+  if(cfg.n>0 && cv) celebraConfete(cv, cfg.n);
+}
+// clique no "▶ tocar" roda a demo no preview daquele card (sem virar "escolher")
+$("#secoes").addEventListener("click", (e)=>{
+  const b=e.target.closest(".celebra-play"); if(!b) return;
+  e.stopPropagation(); tocaCelebra(b.dataset.level, b.closest(".v-preview"));
+});
+
+// L3: Som reconstruído do jogo (jogonet.js:194-218), MESMAS notas/envelopes. Aqui o clique é intenção
+// explícita do dono ("▶ ouvir"), então NÃO respeita o mudo do jogo — é uma vitrine de audição.
+const SOM = (()=>{
+  let AC=null;
+  const ac=()=>{ try{ AC ||= new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); return AC; }catch(_){ return null; } };
+  const nota=(a,freq,t0,dur,o)=>{ o=o||{}; try{ const osc=a.createOscillator(),g=a.createGain(); osc.type=o.type||"triangle";
+    osc.frequency.setValueAtTime(freq,t0); if(o.slideTo) osc.frequency.exponentialRampToValueAtTime(o.slideTo,t0+dur);
+    g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(o.vol||0.12,t0+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    osc.connect(g); g.connect(a.destination); osc.start(t0); osc.stop(t0+dur+0.03); }catch(_){} };
+  return {
+    contagem(){ const a=ac(); if(!a)return; nota(a,620,a.currentTime,0.09,{type:"triangle",vol:0.10}); },
+    valendo(){ const a=ac(); if(!a)return; const t=a.currentTime; nota(a,660,t,0.11,{vol:0.13}); nota(a,990,t+0.10,0.18,{vol:0.14}); },
+    acerto(){ const a=ac(); if(!a)return; const t=a.currentTime; [523,659,784,1046].forEach((f,i)=>nota(a,f,t+i*0.075,0.15,{vol:0.12})); },
+    erro(){ const a=ac(); if(!a)return; const t=a.currentTime; nota(a,300,t,0.17,{type:"sawtooth",vol:0.09,slideTo:180}); nota(a,205,t+0.13,0.20,{type:"sawtooth",vol:0.08,slideTo:130}); },
+    revela(){ const a=ac(); if(!a)return; nota(a,392,a.currentTime,0.28,{type:"triangle",vol:0.11,slideTo:294}); },
+    podio(){ const a=ac(); if(!a)return; const t=a.currentTime; [523,659,784,1046,1319].forEach((f,i)=>nota(a,f,t+i*0.10,0.22,{vol:0.12})); },
+    combo(){ const a=ac(); if(!a)return; const t=a.currentTime; const base=440+3*70; [0,1,2].forEach(i=>nota(a,base*Math.pow(1.26,i),t+i*0.06,0.13,{vol:0.11})); },   // combo x3 de exemplo
+  };
+})();
+$("#secoes").addEventListener("click", (e)=>{
+  const b=e.target.closest(".som-play"); if(!b) return;
+  e.stopPropagation(); const fn=SOM[b.dataset.cue]; if(fn) fn();
+});
+
+render(); atualizaResumo();
+</script>
+</body>
+</html>
