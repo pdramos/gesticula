@@ -100,6 +100,6 @@ tests/          41 ficheiros — unitários, enxame e navegador real
 
 <div align="center">
 
-Feito por **[Pedro Ramos](https://github.com/pepevapovapo)** · MIT
+Feito por **[Pedro Ramos](https://github.com/pdramos)** · MIT
 
 </div>
